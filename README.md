@@ -25,7 +25,9 @@ The default API endpoint is `https://userapi.vdsina.com/v1`. When migrating a de
 
 CI builds and tests pushed commits, including documentation changes. Each passing
 commit introduced into `master` publishes a provider package to
-`ghcr.io/2chevskii/terraform-provider-vdsina` with version `0.0.0-dev.g<FULL_COMMIT_SHA>`.
+`ghcr.io/2chevskii/terraform-provider-vdsina` with version `1.0.0-<short-sha>`
+(for example, `1.0.0-cfc23a3`). After OpenTofu successfully installs and loads
+the current master build, the OCI tag `edge` points to the same package digest.
 The package includes Linux amd64, arm64 and armv7, macOS amd64 and arm64, and Windows amd64.
 
 Configure the mirror in your OpenTofu CLI configuration:
@@ -42,7 +44,7 @@ provider_installation {
 }
 ```
 
-Set `source = "2chevskii/vdsina"` and pin the full version in
+Set `source = "2chevskii/vdsina"` and pin the SHA-based version in
 `required_providers`, then run `tofu init`.
 
 ### Build from source

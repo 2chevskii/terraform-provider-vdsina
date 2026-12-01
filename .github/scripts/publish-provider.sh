@@ -3,7 +3,12 @@ set -euo pipefail
 
 src=$(git rev-parse --show-toplevel)
 revision=$(git rev-parse HEAD)
-version="0.0.0-dev.g${revision}"
+short=$(git rev-parse --short=7 HEAD)
+# Numeric SemVer prerelease identifiers cannot have leading zeroes.
+while [[ "$short" =~ ^0[0-9]+$ && "${#short}" -lt 40 ]]; do
+  short=${revision:0:${#short}+1}
+done
+version="1.0.0-$short"
 target="ghcr.io/${GITHUB_REPOSITORY,,}:$version"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
@@ -29,3 +34,4 @@ oras manifest index create --oci-layout "layout:$version" "${platforms[@]}" \
   --annotation "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
   --annotation "org.opencontainers.image.revision=$revision"
 oras cp --from-oci-layout "layout:$version" "$target"
+echo "version=$version" >> "$GITHUB_OUTPUT"
