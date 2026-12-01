@@ -1,0 +1,135 @@
+name: Check commit
+
+on:
+  workflow_call:
+    inputs:
+      revision:
+        required: true
+        type: string
+      publish:
+        required: true
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Build and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.revision }}
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: 'go.mod'
+          cache: true
+
+      - name: Run tests
+        run: go test -v -cover -timeout=5m ./...
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.14.6
+          terraform_wrapper: false
+
+      - name: Verify the generated catalog and every public API operation
+        run: |
+          python3 -m venv "$RUNNER_TEMP/contract-env"
+          "$RUNNER_TEMP/contract-env/bin/pip" install PyYAML==6.0.3
+          "$RUNNER_TEMP/contract-env/bin/python" internal/operations/generate.py
+          git diff --exit-code -- internal/operations/catalog.json docs/api-operations.md
+          go build -o "$RUNNER_TEMP/providers/terraform-provider-vdsina" .
+          "$RUNNER_TEMP/contract-env/bin/python" tests/api_contract.py terraform "$RUNNER_TEMP/providers"
+          python3 tests/server_lifecycle.py terraform "$RUNNER_TEMP/providers"
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.revision }}
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: 'go.mod'
+          cache: true
+
+      - name: Run golangci-lint
+        uses: golangci/golangci-lint-action@v4
+        with:
+          version: v1.55.2
+          args: --timeout=5m
+
+  publish:
+    name: Publish provider to GHCR
+    needs: [test, lint]
+    if: inputs.publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.revision }}
+          persist-credentials: false
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - uses: oras-project/setup-oras@v1
+        with:
+          version: 1.3.0
+
+      - name: Assemble provider archives and publish the OCI index
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GHCR_TOKEN" | oras login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          bash .github/scripts/publish-provider.sh
+
+      - uses: opentofu/setup-opentofu@v2
+        with:
+          tofu_version: 1.13.9
+          tofu_wrapper: false
+
+      - name: Install and load the published provider
+        run: |
+          version="0.0.0-dev.g$(git rev-parse HEAD)"
+          mkdir "$RUNNER_TEMP/verify-package"
+          cd "$RUNNER_TEMP/verify-package"
+          export TF_CLI_CONFIG_FILE="$PWD/mirror.rc"
+          cat > mirror.rc <<CONFIG
+          provider_installation {
+            oci_mirror {
+              repository_template = "ghcr.io/${GITHUB_REPOSITORY,,}"
+              include = ["registry.opentofu.org/2chevskii/vdsina"]
+            }
+          }
+          CONFIG
+          cat > main.tf <<CONFIG
+          terraform {
+            required_providers {
+              vdsina = {
+                source = "2chevskii/vdsina"
+                version = "=$version"
+              }
+            }
+          }
+          CONFIG
+          tofu init -backend=false -input=false
+          tofu providers schema -json | jq -e '.provider_schemas["registry.opentofu.org/2chevskii/vdsina"].provider != null'
