@@ -6,6 +6,7 @@
 package models
 
 type Server struct {
+	ReserveIP   *bool  `json:"reserve_ip"`
 	ID          int    `json:"id"`
 	Name        string `json:"name"`
 	FullName    string `json:"full_name"`
@@ -18,14 +19,14 @@ type Server struct {
 	Autorun     *bool  `json:"autorun"`
 	Host        string `json:"host"`
 
-	IP        ServerIP        `json:"ip"`
-	IPLocal   ServerIPLocal   `json:"ip_local"`
-	Data      ServerData      `json:"data"`
-	ServerPlan ServerPlanRef  `json:"server-plan"`
-	Template   ServerTemplate `json:"template"`
-	Datacenter ServerDC       `json:"datacenter"`
-	SSHKey     *ServerSSHKey  `json:"ssh-key,omitempty"`
-	Can        ServerCan      `json:"can"`
+	IP         ServerIP        `json:"ip"`
+	IPLocal    ServerIPLocal   `json:"ip_local"`
+	Data       ServerData      `json:"data"`
+	ServerPlan ServerPlanRef   `json:"server-plan"`
+	Template   ServerTemplate  `json:"template"`
+	Datacenter ServerDC        `json:"datacenter"`
+	SSHKey     *ServerSSHKey   `json:"ssh-key,omitempty"`
+	Can        ServerCan       `json:"can"`
 	Bandwidth  ServerBandwidth `json:"bandwidth"`
 }
 
@@ -42,8 +43,9 @@ type ServerIPLocal struct {
 }
 
 type ServerData struct {
+	GPU  ResourceInfo `json:"gpu"`
 	CPU  ResourceInfo `json:"cpu"`
-	RAM  ResourceInfo `json:"ram"`
+	RAM  MemoryInfo   `json:"ram"`
 	Disk ResourceInfo `json:"disk"`
 }
 
@@ -83,6 +85,9 @@ type ServerBandwidth struct {
 }
 
 type ServerCreateRequest struct {
+	Schedule   string `json:"schedule,omitempty"`
+	IP4        string `json:"ip4,omitempty"`
+	IPReserve  int    `json:"ip-reserve,omitempty"`
 	Datacenter int    `json:"datacenter"`
 	ServerPlan int    `json:"server-plan"`
 	Template   int    `json:"template,omitempty"`
@@ -98,6 +103,8 @@ type ServerCreateRequest struct {
 }
 
 type ServerUpdateRequest struct {
+	ReserveIP   string `json:"reserve_ip,omitempty"`
+	Autorun     string `json:"autorun,omitempty"`
 	Name        string `json:"name,omitempty"`
 	Autoprolong string `json:"autoprolong,omitempty"`
 }

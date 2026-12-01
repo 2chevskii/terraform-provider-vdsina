@@ -6,6 +6,11 @@
 package models
 
 type Backup struct {
+	Quantity int `json:"quantity"`
+	Download struct {
+		Link string `json:"link"`
+		End  string `json:"end"`
+	} `json:"download"`
 	ID         int              `json:"id"`
 	Name       string           `json:"name"`
 	FullName   string           `json:"full_name"`

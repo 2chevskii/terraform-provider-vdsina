@@ -290,6 +290,9 @@ func serverPasswordRead(ctx context.Context, d *schema.ResourceData, meta interf
 
 	password, err := c.GetServerPassword(ctx, serverID)
 	if err != nil {
+		if !client.IsNotFound(err) {
+			return diag.FromErr(err)
+		}
 		d.SetId("")
 		return nil
 	}
@@ -619,6 +622,9 @@ func serverISORead(ctx context.Context, d *schema.ResourceData, meta interface{}
 
 	_, err := c.GetServer(ctx, serverID)
 	if err != nil {
+		if !client.IsNotFound(err) {
+			return diag.FromErr(err)
+		}
 		d.SetId("")
 		return nil
 	}

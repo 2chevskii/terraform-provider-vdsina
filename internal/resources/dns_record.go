@@ -109,8 +109,8 @@ func dnsRecordCreate(ctx context.Context, d *schema.ResourceData, meta interface
 		Value: d.Get("value").(string),
 	}
 
-	if v, ok := d.GetOk("priority"); ok {
-		priority := v.(int)
+	if raw := d.GetRawConfig(); !raw.IsNull() && !raw.GetAttr("priority").IsNull() {
+		priority := d.Get("priority").(int)
 		req.Priority = &priority
 	}
 	if v, ok := d.GetOk("tag"); ok {
@@ -146,6 +146,9 @@ func dnsRecordRead(ctx context.Context, d *schema.ResourceData, meta interface{}
 	}
 
 	if err != nil {
+		if !client.IsNotFound(err) {
+			return diag.FromErr(err)
+		}
 		d.SetId("")
 		return nil
 	}
@@ -173,7 +176,11 @@ func dnsRecordRead(ctx context.Context, d *schema.ResourceData, meta interface{}
 	}
 
 	if record.Priority != nil {
-		if err := d.Set("priority", *record.Priority); err != nil {
+		priority, err := strconv.Atoi(record.Priority.String())
+		if err != nil {
+			return diag.FromErr(err)
+		}
+		if err := d.Set("priority", priority); err != nil {
 			return diag.FromErr(err)
 		}
 	} else {
@@ -203,8 +210,8 @@ func dnsRecordUpdate(ctx context.Context, d *schema.ResourceData, meta interface
 			Value: d.Get("value").(string),
 		}
 
-		if v, ok := d.GetOk("priority"); ok {
-			priority := v.(int)
+		if raw := d.GetRawConfig(); !raw.IsNull() && !raw.GetAttr("priority").IsNull() {
+			priority := d.Get("priority").(int)
 			req.Priority = &priority
 		}
 		if v, ok := d.GetOk("tag"); ok {

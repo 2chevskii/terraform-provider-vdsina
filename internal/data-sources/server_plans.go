@@ -83,6 +83,7 @@ func ServerPlansDataSource() *schema.Resource {
 							Computed:    true,
 							Description: "Whether the plan is enabled for ordering",
 						},
+						"params_json": {Type: schema.TypeString, Computed: true, Description: "Complete constructor parameter limits, prices and units as JSON."},
 						"has_params": {
 							Type:        schema.TypeBool,
 							Computed:    true,
@@ -99,7 +100,7 @@ func ServerPlansDataSource() *schema.Resource {
 							Description: "Number of CPU cores",
 						},
 						"ram": {
-							Type:        schema.TypeInt,
+							Type:        schema.TypeFloat,
 							Computed:    true,
 							Description: "RAM in GB",
 						},
@@ -132,6 +133,10 @@ func serverPlansRead(ctx context.Context, d *schema.ResourceData, meta interface
 
 	planList := make([]map[string]interface{}, len(plans))
 	for i, p := range plans {
+		params := string(p.Params)
+		if params == "" {
+			params = "null"
+		}
 		planList[i] = map[string]interface{}{
 			"id":          p.ID,
 			"name":        p.Name,
@@ -144,6 +149,7 @@ func serverPlansRead(ctx context.Context, d *schema.ResourceData, meta interface
 			"active":      p.Active,
 			"enable":      p.Enable,
 			"has_params":  p.HasParams,
+			"params_json": params,
 			"backup_cost": p.Backup.Cost,
 			"cpu":         p.Data.CPU.Value,
 			"ram":         p.Data.RAM.Value,

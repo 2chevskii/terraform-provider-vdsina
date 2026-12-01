@@ -44,6 +44,7 @@ func SSHKeyResource() *schema.Resource {
 				Required:    true,
 				Description: "SSH key name",
 			},
+			"status": {Type: schema.TypeString, Computed: true, Description: "Key status reported by VDSina."},
 			"data": {
 				Type:        schema.TypeString,
 				Required:    true,
@@ -93,6 +94,9 @@ func sshKeyRead(ctx context.Context, d *schema.ResourceData, meta interface{}) d
 	if err := d.Set("name", key.Name); err != nil {
 		return diag.FromErr(err)
 	}
+	if err := d.Set("status", key.Status); err != nil {
+		return diag.FromErr(err)
+	}
 	if key.Data != "" {
 		if err := d.Set("data", key.Data); err != nil {
 			return diag.FromErr(err)
@@ -111,14 +115,7 @@ func sshKeyUpdate(ctx context.Context, d *schema.ResourceData, meta interface{})
 	}
 
 	if d.HasChanges("name", "data") {
-		req := models.SSHKeyUpdateRequest{}
-
-		if d.HasChange("name") {
-			req.Name = d.Get("name").(string)
-		}
-		if d.HasChange("data") {
-			req.Data = d.Get("data").(string)
-		}
+		req := models.SSHKeyUpdateRequest{Name: d.Get("name").(string), Data: d.Get("data").(string)}
 
 		err := c.UpdateSSHKey(ctx, id, req)
 		if err != nil {

@@ -153,6 +153,9 @@ func isoRead(ctx context.Context, d *schema.ResourceData, meta interface{}) diag
 
 	iso, err := c.GetISO(ctx, id)
 	if err != nil {
+		if !client.IsNotFound(err) {
+			return diag.FromErr(err)
+		}
 		d.SetId("")
 		return nil
 	}
@@ -201,6 +204,9 @@ func isoDelete(ctx context.Context, d *schema.ResourceData, meta interface{}) di
 
 	iso, err := c.GetISO(ctx, id)
 	if err != nil {
+		if !client.IsNotFound(err) {
+			return diag.FromErr(err)
+		}
 		d.SetId("")
 		return nil
 	}

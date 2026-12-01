@@ -67,6 +67,7 @@ jobs:
           git diff --exit-code -- internal/operations/catalog.json docs/api-operations.md
           go build -o "$RUNNER_TEMP/providers/terraform-provider-vdsina" .
           "$RUNNER_TEMP/contract-env/bin/python" tests/api_contract.py terraform "$RUNNER_TEMP/providers"
+          python3 tests/server_lifecycle.py terraform "$RUNNER_TEMP/providers"
 
   lint:
     name: Lint

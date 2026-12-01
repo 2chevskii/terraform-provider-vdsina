@@ -52,3 +52,5 @@ The following attributes are exported:
 | `bonus` | Number | Bonus/promotional balance. |
 | `partner` | Number | Partner program balance. |
 | `total` | Number | Total balance (real + bonus + partner). |
+
+The `currency` output identifies the balance currency.

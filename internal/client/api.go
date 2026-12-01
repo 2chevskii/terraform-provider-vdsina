@@ -9,6 +9,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"time"
 
 	"github.com/2chevskii/terraform-provider-vdsina/internal/models"
 )
@@ -617,10 +618,26 @@ func (c *Client) GetBackup(ctx context.Context, id int) (*models.Backup, error) 
 // CreateBackup creates server backup
 // API: POST /backup/{serverID}
 func (c *Client) CreateBackup(ctx context.Context, serverID int) (*models.Backup, error) {
+	// This endpoint returns no order ID. Serialize the discovery window for
+	// this provider instance so two orders cannot claim the same backup.
+	select {
+	case c.backupOrders <- struct{}{}:
+		defer func() { <-c.backupOrders }()
+	case <-ctx.Done():
+		return nil, ctx.Err()
+	}
+	before, err := c.GetBackups(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("list backups before order: %w", err)
+	}
+	known := make(map[int]bool, len(before))
+	for _, b := range before {
+		known[b.ID] = true
+	}
 	var response models.BackupCreateResponse
 
 	path := fmt.Sprintf("/backup/%d", serverID)
-	err := c.Post(ctx, path, nil, &response)
+	err = c.Post(ctx, path, nil, &response)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create backup for server %d: %w", serverID, err)
 	}
@@ -629,18 +646,33 @@ func (c *Client) CreateBackup(ctx context.Context, serverID int) (*models.Backup
 		return nil, fmt.Errorf("API returned status: %s - %s", response.Status, response.StatusMsg)
 	}
 
-	backups, err := c.GetBackups(ctx)
-	if err != nil {
-		return nil, fmt.Errorf("failed to get backups after creation: %w", err)
-	}
-
-	for _, backup := range backups {
-		if backup.Server != nil && backup.Server.ID == serverID && backup.Status == "new" {
-			return &backup, nil
+	ticker := time.NewTicker(2 * time.Second)
+	defer ticker.Stop()
+	for {
+		backups, err := c.GetBackups(ctx)
+		if err != nil {
+			return nil, fmt.Errorf("backup order accepted; inspect backups before retry: %w", err)
+		}
+		var match *models.Backup
+		for i := range backups {
+			b := &backups[i]
+			if known[b.ID] || b.Server == nil || b.Server.ID != serverID {
+				continue
+			}
+			if match != nil {
+				return nil, fmt.Errorf("backup order accepted; multiple new backups for service %d, inspect and import the correct ID", serverID)
+			}
+			match = b
+		}
+		if match != nil {
+			return match, nil
+		}
+		select {
+		case <-ctx.Done():
+			return nil, fmt.Errorf("backup order accepted; inspect backups before retry: %w", ctx.Err())
+		case <-ticker.C:
 		}
 	}
-
-	return nil, fmt.Errorf("backup created but could not find it in the list")
 }
 
 // UpdateBackup updates backup
@@ -797,7 +829,7 @@ func (c *Client) GetDNSRecord(ctx context.Context, zoneID, recordID int) (*model
 		}
 	}
 
-	return nil, fmt.Errorf("DNS record %d not found in zone %d", recordID, zoneID)
+	return nil, &APIError{StatusCode: 404, StatusMsg: fmt.Sprintf("DNS record %d not found in zone %d", recordID, zoneID)}
 }
 
 // CreateDNSRecord creates DNS record

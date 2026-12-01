@@ -80,7 +80,7 @@ func TestServerReadyRefresh(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			c, _ := newSequenceClient(t, tc.reply)
-			result, state, err := serverReadyRefresh(context.Background(), c, 42)()
+			result, state, err := serverReadyRefresh(context.Background(), c, 42, true)()
 
 			if (err != nil) != tc.wantErr {
 				t.Fatalf("err = %v, wantErr %v", err, tc.wantErr)
@@ -140,7 +140,7 @@ func TestWaitForServerReady(t *testing.T) {
 		serverBody("active", "203.0.113.10"),
 	)
 
-	if err := waitForServerReady(context.Background(), c, 42, 5*time.Second); err != nil {
+	if err := waitForServerReady(context.Background(), c, 42, 5*time.Second, true); err != nil {
 		t.Fatalf("waitForServerReady: %v", err)
 	}
 	if got := atomic.LoadInt32(calls); got < 4 {
@@ -153,7 +153,7 @@ func TestWaitForServerReadyFailsOnBlockedServer(t *testing.T) {
 
 	c, _ := newSequenceClient(t, serverBody("new", ""), serverBody("notpaid", ""))
 
-	if err := waitForServerReady(context.Background(), c, 42, 5*time.Second); err == nil {
+	if err := waitForServerReady(context.Background(), c, 42, 5*time.Second, true); err == nil {
 		t.Fatal("waitForServerReady succeeded for a notpaid server, want error")
 	}
 }

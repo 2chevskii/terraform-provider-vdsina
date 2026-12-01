@@ -123,3 +123,5 @@ The following attributes are exported:
 | `ram` | Number | RAM size in GB. |
 | `disk` | Number | Disk size in GB (NVMe). |
 | `traffic` | Number | Monthly traffic in TB (1 = 1TB). |
+
+Each plan exposes `params_json` with the full constructor bounds, units, and prices.

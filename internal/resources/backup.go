@@ -57,6 +57,9 @@ func BackupResource() *schema.Resource {
 				Default:     true,
 				Description: "Enable automatic prolongation of backup service.",
 			},
+			"quantity":      {Type: schema.TypeInt, Computed: true},
+			"download_link": {Type: schema.TypeString, Computed: true, Sensitive: true},
+			"download_end":  {Type: schema.TypeString, Computed: true},
 			"full_name": {
 				Type:        schema.TypeString,
 				Computed:    true,
@@ -136,13 +139,17 @@ func backupCreate(ctx context.Context, d *schema.ResourceData, meta interface{})
 		return diag.FromErr(fmt.Errorf("error waiting for backup to become active: %w", err))
 	}
 
-	if name, ok := d.GetOk("name"); ok {
+	name := d.Get("name").(string)
+	if name != "" || !d.Get("autoprolong").(bool) {
+		if name == "" {
+			name = backup.Name
+		}
 		autoprolong := "1"
 		if !d.Get("autoprolong").(bool) {
 			autoprolong = "0"
 		}
 		err = c.UpdateBackup(ctx, backup.ID, models.BackupUpdateRequest{
-			Name:        name.(string),
+			Name:        name,
 			Autoprolong: autoprolong,
 		})
 		if err != nil {
@@ -163,10 +170,22 @@ func backupRead(ctx context.Context, d *schema.ResourceData, meta interface{}) d
 
 	backup, err := c.GetBackup(ctx, id)
 	if err != nil {
+		if !client.IsNotFound(err) {
+			return diag.FromErr(err)
+		}
 		d.SetId("")
 		return nil
 	}
 
+	if err := d.Set("quantity", backup.Quantity); err != nil {
+		return diag.FromErr(err)
+	}
+	if err := d.Set("download_link", backup.Download.Link); err != nil {
+		return diag.FromErr(err)
+	}
+	if err := d.Set("download_end", backup.Download.End); err != nil {
+		return diag.FromErr(err)
+	}
 	if backup.Server != nil {
 		if err := d.Set("server_id", backup.Server.ID); err != nil {
 			return diag.FromErr(err)

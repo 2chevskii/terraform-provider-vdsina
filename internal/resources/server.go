@@ -48,7 +48,6 @@ func ServerResource() *schema.Resource {
 			"server_plan": {
 				Type:        schema.TypeInt,
 				Required:    true,
-				ForceNew:    true,
 				Description: "Server plan ID (tariff)",
 			},
 			"name": {
@@ -98,27 +97,28 @@ func ServerResource() *schema.Resource {
 			"cpu": {
 				Type:        schema.TypeInt,
 				Optional:    true,
-				ForceNew:    true,
 				Description: "Number of CPU cores (for constructor plans)",
 			},
 			"ram": {
 				Type:        schema.TypeInt,
 				Optional:    true,
-				ForceNew:    true,
 				Description: "RAM in GB (for constructor plans)",
 			},
 			"disk": {
 				Type:        schema.TypeInt,
 				Optional:    true,
-				ForceNew:    true,
 				Description: "Disk size in GB (for constructor plans)",
 			},
 			"gpu": {
 				Type:        schema.TypeInt,
 				Optional:    true,
-				ForceNew:    true,
 				Description: "Number of GPUs (for GPU plans)",
 			},
+			"schedule":   {Type: schema.TypeBool, Optional: true, ForceNew: true, Description: "Create a weekly backup schedule with this server."},
+			"ip4":        {Type: schema.TypeBool, Optional: true, ForceNew: true, Description: "Order public IPv4 when the plan supports this option."},
+			"ip_reserve": {Type: schema.TypeInt, Optional: true, ForceNew: true, Description: "Existing reserved IP service to attach on creation."},
+			"autorun":    {Type: schema.TypeBool, Optional: true, Computed: true, Description: "Start the server automatically."},
+			"reserve_ip": {Type: schema.TypeBool, Optional: true, Computed: true, Description: "Enable automatic IP reservation."},
 			"autoprolong": {
 				Type:        schema.TypeBool,
 				Optional:    true,
@@ -220,6 +220,9 @@ func serverCreate(ctx context.Context, d *schema.ResourceData, meta interface{})
 		req.GPU = v.(int)
 	}
 
+	req.Schedule = configuredFlag(d, "schedule")
+	req.IP4 = configuredFlag(d, "ip4")
+	req.IPReserve = d.Get("ip_reserve").(int)
 	id, err := c.CreateServer(ctx, req)
 	if err != nil {
 		return diag.FromErr(fmt.Errorf("failed to create server: %w", err))
@@ -227,19 +230,44 @@ func serverCreate(ctx context.Context, d *schema.ResourceData, meta interface{})
 
 	d.SetId(strconv.Itoa(id))
 
-	if err := waitForServerReady(ctx, c, id, d.Timeout(schema.TimeoutCreate)); err != nil {
+	if err := waitForServerReady(ctx, c, id, d.Timeout(schema.TimeoutCreate), req.IP4 != "0"); err != nil {
 		return diag.FromErr(err)
 	}
 
-	// New servers start with autoprolong on. Disable it only once the server is active:
-	// an update sent while the server was still "new" did not take effect.
+	settings := models.ServerUpdateRequest{Autorun: configuredFlag(d, "autorun"), ReserveIP: configuredFlag(d, "reserve_ip")}
 	if !d.Get("autoprolong").(bool) {
-		if err := c.UpdateServer(ctx, id, models.ServerUpdateRequest{Autoprolong: "0"}); err != nil {
-			return diag.FromErr(fmt.Errorf("server %d created, but disabling autoprolong failed: %w", id, err))
+		settings.Autoprolong = "0"
+	}
+	if settings != (models.ServerUpdateRequest{}) {
+		if err := updateServerSettings(ctx, c, id, d, &settings); err != nil {
+			return diag.FromErr(err)
 		}
 	}
-
 	return serverRead(ctx, d, meta)
+}
+
+// configuredFlag preserves the API distinction between omitted, "0" and "1".
+func configuredFlag(d *schema.ResourceData, key string) string {
+	raw := d.GetRawConfig()
+	if raw.IsNull() || raw.GetAttr(key).IsNull() {
+		return ""
+	}
+	if d.Get(key).(bool) {
+		return "1"
+	}
+	return "0"
+}
+
+func updateServerSettings(ctx context.Context, c *client.Client, id int, d *schema.ResourceData, req *models.ServerUpdateRequest) error {
+	req.Name = d.Get("name").(string)
+	if req.Name == "" {
+		current, err := c.GetServer(ctx, id)
+		if err != nil {
+			return err
+		}
+		req.Name = current.Name
+	}
+	return c.UpdateServer(ctx, id, *req)
 }
 
 func serverRead(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
@@ -291,15 +319,17 @@ func serverRead(ctx context.Context, d *schema.ResourceData, meta interface{}) d
 		return diag.FromErr(err)
 	}
 
-	if server.IP.IP != "" {
-		if err := d.Set("ip", server.IP.IP); err != nil {
-			return diag.FromErr(err)
-		}
+	if err := d.Set("autorun", server.Autorun); err != nil {
+		return diag.FromErr(err)
 	}
-	if server.IPLocal.IP != "" {
-		if err := d.Set("ip_local", server.IPLocal.IP); err != nil {
-			return diag.FromErr(err)
-		}
+	if err := d.Set("reserve_ip", server.ReserveIP); err != nil {
+		return diag.FromErr(err)
+	}
+	if err := d.Set("ip", server.IP.IP); err != nil {
+		return diag.FromErr(err)
+	}
+	if err := d.Set("ip_local", server.IPLocal.IP); err != nil {
+		return diag.FromErr(err)
 	}
 
 	if err := d.Set("datacenter", server.Datacenter.ID); err != nil {
@@ -321,6 +351,15 @@ func serverRead(ctx context.Context, d *schema.ResourceData, meta interface{}) d
 		return diag.FromErr(err)
 	}
 
+	// Retain the distinction between an omitted constructor input and an
+	// explicitly managed allocation when refreshing imported/legacy state.
+	for key, value := range map[string]int{"cpu": server.Data.CPU.Value, "ram": int(server.Data.RAM.Value), "disk": server.Data.Disk.Value, "gpu": server.Data.GPU.Value} {
+		if _, managed := d.GetOk(key); managed {
+			if err := d.Set(key, value); err != nil {
+				return diag.FromErr(err)
+			}
+		}
+	}
 	if server.SSHKey != nil {
 		if err := d.Set("ssh_key", server.SSHKey.ID); err != nil {
 			return diag.FromErr(err)
@@ -338,11 +377,23 @@ func serverUpdate(ctx context.Context, d *schema.ResourceData, meta interface{})
 		return diag.FromErr(fmt.Errorf("invalid server ID: %s", d.Id()))
 	}
 
-	if d.HasChanges("name", "autoprolong") {
+	if d.HasChanges("server_plan", "cpu", "ram", "disk", "gpu") {
+		plan := client.ServerPlanChangeRequest{ServerPlan: d.Get("server_plan").(int), CPU: d.Get("cpu").(int), RAM: d.Get("ram").(int), Disk: d.Get("disk").(int), GPU: d.Get("gpu").(int)}
+		if err := c.ChangeServerPlan(ctx, id, plan); err != nil {
+			return diag.FromErr(err)
+		}
+		if err := waitForServerPlan(ctx, c, id, plan); err != nil {
+			return diag.FromErr(err)
+		}
+	}
+	if d.HasChanges("name", "autoprolong", "autorun", "reserve_ip") {
 		req := models.ServerUpdateRequest{}
 
-		if d.HasChange("name") {
-			req.Name = d.Get("name").(string)
+		if d.HasChange("autorun") {
+			req.Autorun = configuredFlag(d, "autorun")
+		}
+		if d.HasChange("reserve_ip") {
+			req.ReserveIP = configuredFlag(d, "reserve_ip")
 		}
 		if d.HasChange("autoprolong") {
 			if d.Get("autoprolong").(bool) {
@@ -352,7 +403,7 @@ func serverUpdate(ctx context.Context, d *schema.ResourceData, meta interface{})
 			}
 		}
 
-		err := c.UpdateServer(ctx, id, req)
+		err := updateServerSettings(ctx, c, id, d, &req)
 		if err != nil {
 			return diag.FromErr(fmt.Errorf("failed to update server: %w", err))
 		}

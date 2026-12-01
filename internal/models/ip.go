@@ -5,7 +5,14 @@
 // internal/models/ip.go
 package models
 
+type IPService struct {
+	ID   int    `json:"id"`
+	Name string `json:"name"`
+	Type string `json:"type"`
+}
+
 type IP struct {
+	Service    IPService    `json:"service"`
 	ID         int          `json:"id"`
 	IP         string       `json:"ip"`
 	Type       string       `json:"type"`

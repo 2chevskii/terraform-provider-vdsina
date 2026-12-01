@@ -23,6 +23,7 @@ func AccountBalanceDataSource() *schema.Resource {
 		ReadContext: accountBalanceRead,
 
 		Schema: map[string]*schema.Schema{
+			"currency": {Type: schema.TypeString, Computed: true, Description: "Balance currency code."},
 			"real": {
 				Type:        schema.TypeFloat,
 				Computed:    true,
@@ -60,6 +61,9 @@ func accountBalanceRead(ctx context.Context, d *schema.ResourceData, meta interf
 	partner, _ := strconv.ParseFloat(balance.Partner, 64)
 
 	d.SetId("account_balance")
+	if err := d.Set("currency", balance.Currency); err != nil {
+		return diag.FromErr(err)
+	}
 
 	if err := d.Set("real", real); err != nil {
 		return diag.FromErr(err)

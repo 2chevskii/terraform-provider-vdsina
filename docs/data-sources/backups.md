@@ -85,3 +85,5 @@ The following attributes are exported:
 | `can_update` | Boolean | Whether the backup can be renamed. |
 | `can_prolong` | Boolean | Whether the backup can be prolonged. |
 | `can_delete` | Boolean | Whether the backup can be deleted. |
+
+Entries include `quantity`, `download_end`, and a sensitive `download_link`.

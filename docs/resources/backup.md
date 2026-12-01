@@ -80,3 +80,5 @@ terraform import vdsina_backup.example 614084
 * `create` - (Default 30 minutes) Used for backup creation.
 * `update` - (Default 5 minutes) Used for backup updates.
 * `delete` - (Default 5 minutes) Used for backup deletion.
+
+The API returns `quantity`, `download_end`, and a sensitive `download_link` when available. Backup orders have no correlation ID. Avoid concurrent orders for the same service from different clients. Inspect and import an accepted backup if discovery fails.

@@ -56,3 +56,5 @@ A list of IP addresses. Each IP has the following attributes:
 * `datacenter_id` - (Integer) Datacenter ID where IP is located.
 * `datacenter_name` - (String) Datacenter name.
 * `datacenter_country` - (String) Datacenter country code (e.g., "nl", "ru").
+
+Each IP includes `service_id`, `service_name`, and `service_type` for its attachment.

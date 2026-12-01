@@ -38,6 +38,9 @@ func BackupsDataSource() *schema.Resource {
 							Computed:    true,
 							Description: "Backup name",
 						},
+						"quantity":      {Type: schema.TypeInt, Computed: true},
+						"download_link": {Type: schema.TypeString, Computed: true, Sensitive: true},
+						"download_end":  {Type: schema.TypeString, Computed: true},
 						"full_name": {
 							Type:        schema.TypeString,
 							Computed:    true,
@@ -128,8 +131,9 @@ func backupsRead(ctx context.Context, d *schema.ResourceData, meta interface{}) 
 	backupList := make([]map[string]interface{}, len(backups))
 	for i, backup := range backups {
 		backupMap := map[string]interface{}{
-			"id":                 backup.ID,
-			"name":               backup.Name,
+			"id":       backup.ID,
+			"name":     backup.Name,
+			"quantity": backup.Quantity, "download_link": backup.Download.Link, "download_end": backup.Download.End,
 			"full_name":          backup.FullName,
 			"created":            backup.Created,
 			"updated":            backup.Updated,
