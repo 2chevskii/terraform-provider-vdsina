@@ -75,6 +75,8 @@ jobs:
   publish:
     name: Publish provider to GHCR
     needs: [test, lint]
+    outputs:
+      digest: ${{ steps.verify.outputs.digest }}
     if: inputs.publish
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -84,8 +86,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.revision }}
+          ref: ${{ github.sha }}
+          fetch-depth: 0
           persist-credentials: false
+
+      - name: Select provider source for this publication
+        env:
+          REVISION: ${{ inputs.revision }}
+        run: |
+          cp .github/scripts/publish-provider.sh "$RUNNER_TEMP/publish-provider.sh"
+          git checkout --detach "$REVISION"
 
       - uses: actions/setup-go@v5
         with:
@@ -96,11 +106,12 @@ jobs:
           version: 1.3.0
 
       - name: Assemble provider archives and publish the OCI index
+        id: package
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           echo "$GHCR_TOKEN" | oras login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          bash .github/scripts/publish-provider.sh
+          bash "$RUNNER_TEMP/publish-provider.sh"
 
       - uses: opentofu/setup-opentofu@v2
         with:
@@ -108,8 +119,11 @@ jobs:
           tofu_wrapper: false
 
       - name: Install and load the published provider
+        id: verify
+        env:
+          VERSION: ${{ steps.package.outputs.version }}
         run: |
-          version="0.0.0-dev.g$(git rev-parse HEAD)"
+          digest=$(oras manifest fetch --descriptor "ghcr.io/${GITHUB_REPOSITORY,,}:$VERSION" | jq -er .digest)
           mkdir "$RUNNER_TEMP/verify-package"
           cd "$RUNNER_TEMP/verify-package"
           export TF_CLI_CONFIG_FILE="$PWD/mirror.rc"
@@ -126,10 +140,36 @@ jobs:
             required_providers {
               vdsina = {
                 source = "2chevskii/vdsina"
-                version = "=$version"
+                version = "=$VERSION"
               }
             }
           }
           CONFIG
           tofu init -backend=false -input=false
           tofu providers schema -json | jq -e '.provider_schemas["registry.opentofu.org/2chevskii/vdsina"].provider != null'
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+
+  edge:
+    name: Promote verified master package to edge
+    needs: publish
+    if: inputs.revision == github.sha
+    runs-on: ubuntu-latest
+    concurrency:
+      group: ghcr-master-edge
+      queue: max
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: oras-project/setup-oras@v1
+        with:
+          version: 1.3.0
+      - name: Tag the verified digest if this is still the master head
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DIGEST: ${{ needs.publish.outputs.digest }}
+        run: |
+          head=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/master" --jq .object.sha)
+          if [[ "$head" != "$GITHUB_SHA" ]]; then exit 0; fi
+          echo "$GH_TOKEN" | oras login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          oras tag "ghcr.io/${GITHUB_REPOSITORY,,}@$DIGEST" edge
