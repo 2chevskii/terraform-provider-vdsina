@@ -1,0 +1,1750 @@
+[
+  {
+    "name": "vdsina_api_get_account",
+    "method": "GET",
+    "path": "/account",
+    "summary": "Account information and shutdown forecast",
+    "fields": []
+  },
+  {
+    "name": "vdsina_api_get_balance",
+    "method": "GET",
+    "path": "/account.balance",
+    "summary": "Account balance",
+    "fields": []
+  },
+  {
+    "name": "vdsina_api_get_limits",
+    "method": "GET",
+    "path": "/account.limit",
+    "summary": "Account limits",
+    "fields": []
+  },
+  {
+    "name": "vdsina_api_register",
+    "method": "POST",
+    "path": "/register",
+    "summary": "Registration of a new account",
+    "fields": [
+      {
+        "key": "email",
+        "name": "email",
+        "location": "body",
+        "kind": "string",
+        "required": true,
+        "description": "New client login"
+      },
+      {
+        "key": "code",
+        "name": "code",
+        "location": "body",
+        "kind": "string",
+        "required": true,
+        "description": "Your partner code"
+      }
+    ]
+  },
+  {
+    "name": "vdsina_api_get_server_groups",
+    "method": "GET",
+    "path": "/server-group",
+    "summary": "List of tariff plan groups",
+    "fields": []
+  },
+  {
+    "name": "vdsina_api_get_datacenters",
+    "method": "GET",
+    "path": "/datacenter",
+    "summary": "List of datacenters",
+    "fields": []
+  },
+  {
+    "name": "vdsina_api_get_templates",
+    "method": "GET",
+    "path": "/template",
+    "summary": "List of OS templates",
+    "fields": []
+  },
+  {
+    "name": "vdsina_api_get_server_plans",
+    "method": "GET",
+    "path": "/server-plan/{groupID}",
+    "summary": "List of tariff plans for servers",
+    "fields": [
+      {
+        "key": "groupID",
+        "name": "group_id",
+        "location": "path",
+        "kind": "integer",
+        "required": true,
+        "description": "Tariff plan group ID"
+      }
+    ]
+  },
+  {
+    "name": "vdsina_api_get_ssh_keys",
+    "method": "GET",
+    "path": "/ssh-key",
+    "summary": "Get SSH keys list",
+    "fields": []
+  },
+  {
+    "name": "vdsina_api_create_ssh_key",
+    "method": "POST",
+    "path": "/ssh-key",
+    "summary": "Create new SSH key",
+    "fields": [
+      {
+        "key": "name",
+        "name": "name",
+        "location": "body",
+        "kind": "string",
+        "required": true,
+        "description": "SSH key name"
+      },
+      {
+        "key": "data",
+        "name": "data",
+        "location": "body",
+        "kind": "string",
+        "required": true,
+        "description": "Key string representation"
+      }
+    ]
+  },
+  {
+    "name": "vdsina_api_get_ssh_key",
+    "method": "GET",
+    "path": "/ssh-key/{keyID}",
+    "summary": "View one SSH key",
+    "fields": [
+      {
+        "key": "keyID",
+        "name": "key_id",
+        "location": "path",
+        "kind": "integer",
+        "required": true,
+        "description": "SSH key ID to view specific one"
+      }
+    ]
+  },
+  {
+    "name": "vdsina_api_update_ssh_key",
+    "method": "PUT",
+    "path": "/ssh-key/{keyID}",
+    "summary": "Update SSH key",
+    "fields": [
+      {
+        "key": "keyID",
+        "name": "key_id",
+        "location": "path",
+        "kind": "integer",
+        "required": true,
+        "description": "SSH key ID"
+      },
+      {
+        "key": "name",
+        "name": "name",
+        "location": "body",
+        "kind": "string",
+        "required": true,
+        "description": "Key name"
+      },
+      {
+        "key": "data",
+        "name": "data",
+        "location": "body",
+        "kind": "string",
+        "required": true,
+        "description": "Key string represenatation"
+      }
+    ]
+  },
+  {
+    "name": "vdsina_api_delete_ssh_key",
+    "method": "DELETE",
+    "path": "/ssh-key/{keyID}",
+    "summary": "Delete SSH key",
+    "fields": [
+      {
+        "key": "keyID",
+        "name": "key_id",
+        "location": "path",
+        "kind": "integer",
+        "required": true,
+        "description": "SSH key ID"
+      }
+    ]
+  },
+  {
+    "name": "vdsina_api_get_isos",
+    "method": "GET",
+    "path": "/iso",
+    "summary": "Get ISO list",
+    "fields": []
+  },
+  {
+    "name": "vdsina_api_download_iso",
+    "method": "POST",
+    "path": "/iso",
+    "summary": "Download ISO",
+    "fields": [
+      {
+        "key": "url",
+        "name": "url",
+        "location": "body",
+        "kind": "string",
+        "required": true,
+        "description": "URL for downloading the ISO file, direct link to the application/x-iso9660-image or application/x-iso-image MIME format file, maximum file size is 10 gigabytes, protocols: http, https, ftp, ftps"
+      }
+    ]
+  },
+  {
+    "name": "vdsina_api_get_iso_download_status",
+    "method": "GET",
+    "path": "/iso/{KEY}",
+    "summary": "Check ISO download status",
+    "fields": [
+      {
+        "key": "KEY",
+        "name": "key",
+        "location": "path",
+        "kind": "string",
+        "required": true,
+        "description": "ISO download job KEY",
+        "pattern": "^[0-9a-f]{32}$"
+      }
+    ]
+  },
+  {
+    "name": "vdsina_api_create_iso",
+    "method": "POST",
+    "path": "/iso/{KEY}",
+    "summary": "Create new ISO service",
+    "fields": [
+      {
+        "key": "KEY",
+        "name": "key",
+        "location": "path",
+        "kind": "string",
+        "required": true,
+        "description": "ISO download job KEY",
+        "pattern": "^[0-9a-f]{32}$"
+      }
+    ]
+  },
+  {
+    "name": "vdsina_api_get_iso",
+    "method": "GET",
+    "path": "/iso/{isoID}",
+    "summary": "View ISO",
+    "fields": [
+      {
+        "key": "isoID",
+        "name": "iso_id",
+        "location": "path",
+        "kind": "integer",
+        "required": true,
+        "description": "ISO service ID"
+      }
+    ]
+  },
+  {
+    "name": "vdsina_api_delete_iso",
+    "method": "DELETE",
+    "path": "/iso/{isoID}",
+    "summary": "Delete ISO service",
+    "fields": [
+      {
+        "key": "isoID",
+        "name": "iso_id",
+        "location": "path",
+        "kind": "integer",
+        "required": true,
+        "description": "ISO service ID"
+      }
+    ]
+  },
+  {
+    "name": "vdsina_api_get_servers",
+    "method": "GET",
+    "path": "/server",
+    "summary": "Servers list",
+    "fields": []
+  },
+  {
+    "name": "vdsina_api_create_server",
+    "method": "POST",
+    "path": "/server",
+    "summary": "Create new server",
+    "fields": [
+      {
+        "key": "name",
+        "name": "name",
+        "location": "body",
+        "kind": "string",
+        "required": false,
+        "description": "Server name"
+      },
+      {
+        "key": "datacenter",
+        "name": "datacenter",
+        "location": "body",
+        "kind": "integer",
+        "required": true,
+        "description": "Datacenter ID"
+      },
+      {
+        "key": "server-plan",
+        "name": "server_plan",
+        "location": "body",
+        "kind": "integer",
+        "required": true,
+        "description": "Tariff plan ID"
+      },
+      {
+        "key": "template",
+        "name": "template",
+        "location": "body",
+        "kind": "integer",
+        "required": false,
+        "description": "OS template ID, mutually exclusive parameter with backup"
+      },
+      {
+        "key": "backup",
+        "name": "backup",
+        "location": "body",
+        "kind": "integer",
+        "required": false,
+        "description": "ID of the backup service, mutually exclusive parameter with template. The backup must be located in the same data center as the server being created and be no larger than the disk size of the selected tariff plan"
+      },
+      {
+        "key": "schedule",
+        "name": "schedule",
+        "location": "body",
+        "kind": "string",
+        "required": false,
+        "description": "0 or 1, for create automatic backup week schedule for server. First copy will be created the next day after service created",
+        "enum": [
+          "0",
+          "1"
+        ]
+      },
+      {
+        "key": "ssh-key",
+        "name": "ssh_key",
+        "location": "body",
+        "kind": "integer",
+        "required": false,
+        "description": "SSH key ID for root user in the supported OS, ignored in case of recovery from backup"
+      },
+      {
+        "key": "iso",
+        "name": "iso",
+        "location": "body",
+        "kind": "integer",
+        "required": false,
+        "description": "ID of the ISO service, mutually exclusive parameter with template"
+      },
+      {
+        "key": "host",
+        "name": "host",
+        "location": "body",
+        "kind": "string",
+        "required": false,
+        "description": "Server hostname, must be correct domain name, ignored in case of recovery from backup"
+      },
+      {
+        "key": "cpu",
+        "name": "cpu",
+        "location": "body",
+        "kind": "integer",
+        "required": false,
+        "description": "Number of virtual CPUs, if tariff plan supports parameter settings"
+      },
+      {
+        "key": "ram",
+        "name": "ram",
+        "location": "body",
+        "kind": "integer",
+        "required": false,
+        "description": "Amount of RAM in GBs, if tariff plan supports parameter settings"
+      },
+      {
+        "key": "disk",
+        "name": "disk",
+        "location": "body",
+        "kind": "integer",
+        "required": false,
+        "description": "Amount of storage in GBs, if tariff plan supports parameter settings"
+      },
+      {
+        "key": "gpu",
+        "name": "gpu",
+        "location": "body",
+        "kind": "integer",
+        "required": false,
+        "description": "Number of GPUs, if tariff plan supports parameter settings"
+      },
+      {
+        "key": "ip4",
+        "name": "ip4",
+        "location": "body",
+        "kind": "string",
+        "required": false,
+        "description": "0 or 1, for order IPv4 for server, if tariff plan supports parameter settings",
+        "enum": [
+          "0",
+          "1"
+        ]
+      },
+      {
+        "key": "ip-reserve",
+        "name": "ip_reserve",
+        "location": "body",
+        "kind": "integer",
+        "required": false,
+        "description": "Reserved IP service ID"
+      }
+    ]
+  },
+  {
+    "name": "vdsina_api_get_server",
+    "method": "GET",
+    "path": "/server/{serverID}",
+    "summary": "View server info",
+    "fields": [
+      {
+        "key": "serverID",
+        "name": "server_id",
+        "location": "path",
+        "kind": "integer",
+        "required": true,
+        "description": "Server ID"
+      }
+    ]
+  },
+  {
+    "name": "vdsina_api_update_server",
+    "method": "PUT",
+    "path": "/server/{serverID}",
+    "summary": "Update server parameters",
+    "fields": [
+      {
+        "key": "serverID",
+        "name": "server_id",
+        "location": "path",
+        "kind": "integer",
+        "required": true,
+        "description": "Server ID"
+      },
+      {
+        "key": "name",
+        "name": "name",
+        "location": "body",
+        "kind": "string",
+        "required": true,
+        "description": "Server name"
+      },
+      {
+        "key": "autoprolong",
+        "name": "autoprolong",
+        "location": "body",
+        "kind": "string",
+        "required": false,
+        "description": "Server automatic prolongation option",
+        "enum": [
+          "0",
+          "1"
+        ]
+      },
+      {
+        "key": "reserve_ip",
+        "name": "reserve_ip",
+        "location": "body",
+        "kind": "string",
+        "required": false,
+        "description": "Server automatic IP reserve creation option",
+        "enum": [
+          "0",
+          "1"
+        ]
+      },
+      {
+        "key": "autorun",
+        "name": "autorun",
+        "location": "body",
+        "kind": "string",
+        "required": false,
+        "description": "Server automatic start option",
+        "enum": [
+          "0",
+          "1"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "vdsina_api_delete_server",
+    "method": "DELETE",
+    "path": "/server/{serverID}",
+    "summary": "Delete server",
+    "fields": [
+      {
+        "key": "serverID",
+        "name": "server_id",
+        "location": "path",
+        "kind": "integer",
+        "required": true,
+        "description": "Server ID"
+      }
+    ]
+  },
+  {
+    "name": "vdsina_api_reboot_server",
+    "method": "PUT",
+    "path": "/server.reboot/{serverID}",
+    "summary": "Server reboot",
+    "fields": [
+      {
+        "key": "serverID",
+        "name": "server_id",
+        "location": "path",
+        "kind": "integer",
+        "required": true,
+        "description": "Server ID"
+      },
+      {
+        "key": "type",
+        "name": "type",
+        "location": "body",
+        "kind": "string",
+        "required": false,
+        "description": "Server reboot type: hard or soft",
+        "enum": [
+          "soft",
+          "hard"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "vdsina_api_reinstall_server",
+    "method": "PUT",
+    "path": "/server.reinstall/{serverID}",
+    "summary": "Reinstalling the server",
+    "fields": [
+      {
+        "key": "serverID",
+        "name": "server_id",
+        "location": "path",
+        "kind": "integer",
+        "required": true,
+        "description": "Server ID"
+      },
+      {
+        "key": "template",
+        "name": "template",
+        "location": "body",
+        "kind": "integer",
+        "required": false,
+        "description": "OS template ID to install, the OS template may not be available for specific tariff plans"
+      },
+      {
+        "key": "ssh-key",
+        "name": "ssh_key",
+        "location": "body",
+        "kind": "integer",
+        "required": false,
+        "description": "SSH key ID for root user in supported OS"
+      },
+      {
+        "key": "host",
+        "name": "host",
+        "location": "body",
+        "kind": "string",
+        "required": false,
+        "description": "Server hostname, must be the correct domain name"
+      }
+    ]
+  },
+  {
+    "name": "vdsina_api_get_server_password",
+    "method": "GET",
+    "path": "/server.password/{serverID}",
+    "summary": "Get server password",
+    "fields": [
+      {
+        "key": "serverID",
+        "name": "server_id",
+        "location": "path",
+        "kind": "integer",
+        "required": true,
+        "description": "Server ID"
+      }
+    ]
+  },
+  {
+    "name": "vdsina_api_set_server_password",
+    "method": "PUT",
+    "path": "/server.password/{serverID}",
+    "summary": "Set server password",
+    "fields": [
+      {
+        "key": "serverID",
+        "name": "server_id",
+        "location": "path",
+        "kind": "integer",
+        "required": true,
+        "description": "Server ID"
+      },
+      {
+        "key": "password",
+        "name": "password",
+        "location": "body",
+        "kind": "string",
+        "required": true,
+        "description": "Server superuser password"
+      }
+    ]
+  },
+  {
+    "name": "vdsina_api_change_server_plan",
+    "method": "PUT",
+    "path": "/server.plan/{serverID}",
+    "summary": "Change server tariff plan",
+    "fields": [
+      {
+        "key": "serverID",
+        "name": "server_id",
+        "location": "path",
+        "kind": "integer",
+        "required": true,
+        "description": "Server ID"
+      },
+      {
+        "key": "server-plan",
+        "name": "server_plan",
+        "location": "body",
+        "kind": "integer",
+        "required": true,
+        "description": "New tariff plan ID, must be from the same tariff group"
+      },
+      {
+        "key": "cpu",
+        "name": "cpu",
+        "location": "body",
+        "kind": "integer",
+        "required": false,
+        "description": "New CPU count (when constructor tariff)"
+      },
+      {
+        "key": "ram",
+        "name": "ram",
+        "location": "body",
+        "kind": "integer",
+        "required": false,
+        "description": "New RAM amount in GB (when constructor tariff)"
+      },
+      {
+        "key": "disk",
+        "name": "disk",
+        "location": "body",
+        "kind": "integer",
+        "required": false,
+        "description": "New storage amount in GB, must not be smaller than current amount (when constructor tariff)"
+      },
+      {
+        "key": "gpu",
+        "name": "gpu",
+        "location": "body",
+        "kind": "integer",
+        "required": false,
+        "description": "New GPU count (when constructor tariff)"
+      }
+    ]
+  },
+  {
+    "name": "vdsina_api_prolong_server",
+    "method": "PUT",
+    "path": "/server.prolong/{serverID}",
+    "summary": "Prolong and start server",
+    "fields": [
+      {
+        "key": "serverID",
+        "name": "server_id",
+        "location": "path",
+        "kind": "integer",
+        "required": true,
+        "description": "Server ID"
+      }
+    ]
+  },
+  {
+    "name": "vdsina_api_attach_server_iso",
+    "method": "PUT",
+    "path": "/server.iso/{serverID}",
+    "summary": "Attach ISO to server",
+    "fields": [
+      {
+        "key": "serverID",
+        "name": "server_id",
+        "location": "path",
+        "kind": "integer",
+        "required": true,
+        "description": "Server ID"
+      },
+      {
+        "key": "iso",
+        "name": "iso",
+        "location": "body",
+        "kind": "integer",
+        "required": true,
+        "description": "ISO service ID"
+      }
+    ]
+  },
+  {
+    "name": "vdsina_api_detach_server_iso",
+    "method": "DELETE",
+    "path": "/server.iso/{serverID}",
+    "summary": "Detach ISO from server",
+    "fields": [
+      {
+        "key": "serverID",
+        "name": "server_id",
+        "location": "path",
+        "kind": "integer",
+        "required": true,
+        "description": "Server ID"
+      }
+    ]
+  },
+  {
+    "name": "vdsina_api_get_server_stats",
+    "method": "GET",
+    "path": "/server.stat/{serverID}",
+    "summary": "Server statistics",
+    "fields": [
+      {
+        "key": "serverID",
+        "name": "server_id",
+        "location": "path",
+        "kind": "integer",
+        "required": true,
+        "description": "Server ID"
+      },
+      {
+        "key": "from",
+        "name": "from",
+        "location": "query",
+        "kind": "string",
+        "required": false,
+        "description": "Filter date from"
+      },
+      {
+        "key": "to",
+        "name": "to",
+        "location": "query",
+        "kind": "string",
+        "required": false,
+        "description": "Filter date to"
+      }
+    ]
+  },
+  {
+    "name": "vdsina_api_get_backups",
+    "method": "GET",
+    "path": "/backup",
+    "summary": "Backups list",
+    "fields": []
+  },
+  {
+    "name": "vdsina_api_get_backup",
+    "method": "GET",
+    "path": "/backup/{backupID}",
+    "summary": "View backup information",
+    "fields": [
+      {
+        "key": "backupID",
+        "name": "backup_id",
+        "location": "path",
+        "kind": "integer",
+        "required": true,
+        "description": "Backup ID"
+      }
+    ]
+  },
+  {
+    "name": "vdsina_api_update_backup",
+    "method": "PUT",
+    "path": "/backup/{backupID}",
+    "summary": "Update backup information",
+    "fields": [
+      {
+        "key": "backupID",
+        "name": "backup_id",
+        "location": "path",
+        "kind": "integer",
+        "required": true,
+        "description": "Backup ID"
+      },
+      {
+        "key": "name",
+        "name": "name",
+        "location": "body",
+        "kind": "string",
+        "required": true,
+        "description": "Backup name"
+      },
+      {
+        "key": "autoprolong",
+        "name": "autoprolong",
+        "location": "body",
+        "kind": "string",
+        "required": false,
+        "description": "Backup automatic prolongation option",
+        "enum": [
+          "0",
+          "1"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "vdsina_api_delete_backup",
+    "method": "DELETE",
+    "path": "/backup/{backupID}",
+    "summary": "Delete backup",
+    "fields": [
+      {
+        "key": "backupID",
+        "name": "backup_id",
+        "location": "path",
+        "kind": "integer",
+        "required": true,
+        "description": "Backup ID"
+      }
+    ]
+  },
+  {
+    "name": "vdsina_api_create_backup",
+    "method": "POST",
+    "path": "/backup/{serviceID}",
+    "summary": "Create new backup of service",
+    "fields": [
+      {
+        "key": "serviceID",
+        "name": "service_id",
+        "location": "path",
+        "kind": "integer",
+        "required": true,
+        "description": "Service ID (server or external disk)"
+      }
+    ]
+  },
+  {
+    "name": "vdsina_api_restore_backup",
+    "method": "PUT",
+    "path": "/backup.restore/{backupID}",
+    "summary": "Restore backup to service",
+    "fields": [
+      {
+        "key": "backupID",
+        "name": "backup_id",
+        "location": "path",
+        "kind": "integer",
+        "required": true,
+        "description": "Backup ID"
+      },
+      {
+        "key": "service",
+        "name": "service",
+        "location": "body",
+        "kind": "integer",
+        "required": true,
+        "description": "Service ID to restore to (server or external disk)"
+      }
+    ]
+  },
+  {
+    "name": "vdsina_api_copy_backup",
+    "method": "POST",
+    "path": "/backup.copy/{backupID}",
+    "summary": "Copy backup to another datacenter",
+    "fields": [
+      {
+        "key": "backupID",
+        "name": "backup_id",
+        "location": "path",
+        "kind": "integer",
+        "required": true,
+        "description": "Backup ID"
+      },
+      {
+        "key": "datacenter",
+        "name": "datacenter",
+        "location": "body",
+        "kind": "integer",
+        "required": true,
+        "description": "Datacenter ID to copy to"
+      }
+    ]
+  },
+  {
+    "name": "vdsina_api_get_backup_schedule",
+    "method": "GET",
+    "path": "/backup.schedule/{serviceID}",
+    "summary": "Backup schedule list",
+    "fields": [
+      {
+        "key": "serviceID",
+        "name": "service_id",
+        "location": "path",
+        "kind": "integer",
+        "required": true,
+        "description": "Service ID (server or external disk)"
+      }
+    ]
+  },
+  {
+    "name": "vdsina_api_create_backup_schedule_day",
+    "method": "POST",
+    "path": "/backup.schedule/{serviceID}",
+    "summary": "Create backup schedule",
+    "fields": [
+      {
+        "key": "serviceID",
+        "name": "service_id",
+        "location": "path",
+        "kind": "integer",
+        "required": true,
+        "description": "Service ID (server or external disk)"
+      },
+      {
+        "key": "type",
+        "name": "type",
+        "location": "body",
+        "kind": "string",
+        "required": true,
+        "description": "Schedule type",
+        "enum": [
+          "day"
+        ]
+      },
+      {
+        "key": "left",
+        "name": "left",
+        "location": "body",
+        "kind": "integer",
+        "required": true,
+        "description": "How many backups stays after rotation",
+        "minimum": 1,
+        "maximum": 7
+      },
+      {
+        "key": "hour",
+        "name": "hour",
+        "location": "body",
+        "kind": "integer",
+        "required": true,
+        "description": "Hour for start, night time",
+        "minimum": 0,
+        "maximum": 10
+      }
+    ]
+  },
+  {
+    "name": "vdsina_api_create_backup_schedule_week",
+    "method": "POST",
+    "path": "/backup.schedule/{serviceID}",
+    "summary": "Create backup schedule",
+    "fields": [
+      {
+        "key": "serviceID",
+        "name": "service_id",
+        "location": "path",
+        "kind": "integer",
+        "required": true,
+        "description": "Service ID (server or external disk)"
+      },
+      {
+        "key": "type",
+        "name": "type",
+        "location": "body",
+        "kind": "string",
+        "required": true,
+        "description": "Schedule type",
+        "enum": [
+          "week"
+        ]
+      },
+      {
+        "key": "left",
+        "name": "left",
+        "location": "body",
+        "kind": "integer",
+        "required": true,
+        "description": "How many backups stays after rotation",
+        "minimum": 1,
+        "maximum": 7
+      },
+      {
+        "key": "day",
+        "name": "day",
+        "location": "body",
+        "kind": "integer",
+        "required": true,
+        "description": "Day of week, 1 is for Monday",
+        "minimum": 1,
+        "maximum": 7
+      },
+      {
+        "key": "hour",
+        "name": "hour",
+        "location": "body",
+        "kind": "integer",
+        "required": true,
+        "description": "Hour for start, night time",
+        "minimum": 0,
+        "maximum": 10
+      }
+    ]
+  },
+  {
+    "name": "vdsina_api_create_backup_schedule_month",
+    "method": "POST",
+    "path": "/backup.schedule/{serviceID}",
+    "summary": "Create backup schedule",
+    "fields": [
+      {
+        "key": "serviceID",
+        "name": "service_id",
+        "location": "path",
+        "kind": "integer",
+        "required": true,
+        "description": "Service ID (server or external disk)"
+      },
+      {
+        "key": "type",
+        "name": "type",
+        "location": "body",
+        "kind": "string",
+        "required": true,
+        "description": "Schedule type",
+        "enum": [
+          "month"
+        ]
+      },
+      {
+        "key": "left",
+        "name": "left",
+        "location": "body",
+        "kind": "integer",
+        "required": true,
+        "description": "How many backups stays after rotation",
+        "minimum": 1,
+        "maximum": 7
+      },
+      {
+        "key": "day",
+        "name": "day",
+        "location": "body",
+        "kind": "integer",
+        "required": true,
+        "description": "Day of month",
+        "minimum": 1,
+        "maximum": 31
+      },
+      {
+        "key": "hour",
+        "name": "hour",
+        "location": "body",
+        "kind": "integer",
+        "required": true,
+        "description": "Hour for start, night time",
+        "minimum": 0,
+        "maximum": 10
+      }
+    ]
+  },
+  {
+    "name": "vdsina_api_delete_backup_schedule",
+    "method": "DELETE",
+    "path": "/backup.schedule/{serviceID}",
+    "summary": "Delete backup schedule",
+    "fields": [
+      {
+        "key": "serviceID",
+        "name": "service_id",
+        "location": "path",
+        "kind": "integer",
+        "required": true,
+        "description": "Service ID (server or external disk)"
+      },
+      {
+        "key": "type",
+        "name": "type",
+        "location": "query",
+        "kind": "string",
+        "required": false,
+        "description": "If property not specified, all schedules will be deleted",
+        "enum": [
+          "day",
+          "week",
+          "month"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "vdsina_api_download_backup",
+    "method": "PUT",
+    "path": "/backup.download/{backupID}",
+    "summary": "Download backup as file",
+    "fields": [
+      {
+        "key": "backupID",
+        "name": "backup_id",
+        "location": "path",
+        "kind": "integer",
+        "required": true,
+        "description": "Backup ID"
+      }
+    ]
+  },
+  {
+    "name": "vdsina_api_get_server_local_ip",
+    "method": "GET",
+    "path": "/server.ip.local/{serverID}",
+    "summary": "View info about server local IP address",
+    "fields": [
+      {
+        "key": "serverID",
+        "name": "server_id",
+        "location": "path",
+        "kind": "integer",
+        "required": true,
+        "description": "Server ID"
+      }
+    ]
+  },
+  {
+    "name": "vdsina_api_create_server_local_ip",
+    "method": "POST",
+    "path": "/server.ip.local/{serverID}",
+    "summary": "Create server local IP address",
+    "fields": [
+      {
+        "key": "serverID",
+        "name": "server_id",
+        "location": "path",
+        "kind": "integer",
+        "required": true,
+        "description": "Server ID"
+      }
+    ]
+  },
+  {
+    "name": "vdsina_api_delete_server_local_ip",
+    "method": "DELETE",
+    "path": "/server.ip.local/{serverID}",
+    "summary": "Delete server local IP address",
+    "fields": [
+      {
+        "key": "serverID",
+        "name": "server_id",
+        "location": "path",
+        "kind": "integer",
+        "required": true,
+        "description": "Server ID"
+      }
+    ]
+  },
+  {
+    "name": "vdsina_api_get_ips",
+    "method": "GET",
+    "path": "/ip",
+    "summary": "IP pool",
+    "fields": []
+  },
+  {
+    "name": "vdsina_api_get_ip",
+    "method": "GET",
+    "path": "/ip/{ipID}",
+    "summary": "IP information",
+    "fields": [
+      {
+        "key": "ipID",
+        "name": "ip_id",
+        "location": "path",
+        "kind": "integer",
+        "required": true,
+        "description": "IP ID"
+      }
+    ]
+  },
+  {
+    "name": "vdsina_api_get_ip_ptr_records",
+    "method": "GET",
+    "path": "/ip.ptr/{ipID}",
+    "summary": "IP PTR information",
+    "fields": [
+      {
+        "key": "ipID",
+        "name": "ip_id",
+        "location": "path",
+        "kind": "integer",
+        "required": true,
+        "description": "IP ID"
+      }
+    ]
+  },
+  {
+    "name": "vdsina_api_create_ip_ptr_record",
+    "method": "POST",
+    "path": "/ip.ptr/{ipID}",
+    "summary": "Create PTR record",
+    "fields": [
+      {
+        "key": "ipID",
+        "name": "ip_id",
+        "location": "path",
+        "kind": "integer",
+        "required": true,
+        "description": "IP ID"
+      },
+      {
+        "key": "ip",
+        "name": "ip",
+        "location": "body",
+        "kind": "string",
+        "required": true,
+        "description": "PTR record IP (must be from origin subnet/address)"
+      },
+      {
+        "key": "host",
+        "name": "host",
+        "location": "body",
+        "kind": "string",
+        "required": true,
+        "description": "PTR record host"
+      }
+    ]
+  },
+  {
+    "name": "vdsina_api_update_ip_ptr_record",
+    "method": "PUT",
+    "path": "/ip.ptr/{ipID}",
+    "summary": "Update PTR record",
+    "fields": [
+      {
+        "key": "ptrID",
+        "name": "ptr_id",
+        "location": "path",
+        "kind": "integer",
+        "required": true,
+        "description": "PTR record ID"
+      },
+      {
+        "key": "host",
+        "name": "host",
+        "location": "body",
+        "kind": "string",
+        "required": true,
+        "description": "PTR record host"
+      }
+    ]
+  },
+  {
+    "name": "vdsina_api_delete_ip_ptr_record",
+    "method": "DELETE",
+    "path": "/ip.ptr/{ipID}",
+    "summary": "Delete PTR record",
+    "fields": [
+      {
+        "key": "ptrID",
+        "name": "ptr_id",
+        "location": "path",
+        "kind": "integer",
+        "required": true,
+        "description": "PTR record ID"
+      }
+    ]
+  },
+  {
+    "name": "vdsina_api_get_reserved_ip_services",
+    "method": "GET",
+    "path": "/ip-reserve",
+    "summary": "All services list with reserved IP addresses",
+    "fields": []
+  },
+  {
+    "name": "vdsina_api_get_reserved_ip_service",
+    "method": "GET",
+    "path": "/ip-reserve/{serviceID}",
+    "summary": "Service info with reserved IP address",
+    "fields": [
+      {
+        "key": "serviceID",
+        "name": "service_id",
+        "location": "path",
+        "kind": "integer",
+        "required": true,
+        "description": "Service ID"
+      }
+    ]
+  },
+  {
+    "name": "vdsina_api_delete_reserved_ip_service",
+    "method": "DELETE",
+    "path": "/ip-reserve/{serviceID}",
+    "summary": "Delete reserved IP service",
+    "fields": [
+      {
+        "key": "serviceID",
+        "name": "service_id",
+        "location": "path",
+        "kind": "integer",
+        "required": true,
+        "description": "Additional IP Service ID"
+      }
+    ]
+  },
+  {
+    "name": "vdsina_api_get_additional_ip_services",
+    "method": "GET",
+    "path": "/server-ip",
+    "summary": "All services list with additional IP addresses",
+    "fields": []
+  },
+  {
+    "name": "vdsina_api_get_server_ips",
+    "method": "GET",
+    "path": "/server.ip/{serverID}",
+    "summary": "Services list with additional IP addresses",
+    "fields": [
+      {
+        "key": "serverID",
+        "name": "server_id",
+        "location": "path",
+        "kind": "integer",
+        "required": true,
+        "description": "Server ID"
+      }
+    ]
+  },
+  {
+    "name": "vdsina_api_order_server_ips",
+    "method": "POST",
+    "path": "/server.ip/{serverID}",
+    "summary": "Order additional IP addresses for server",
+    "fields": [
+      {
+        "key": "serverID",
+        "name": "server_id",
+        "location": "path",
+        "kind": "integer",
+        "required": true,
+        "description": "Server ID"
+      },
+      {
+        "key": "type",
+        "name": "type",
+        "location": "body",
+        "kind": "string",
+        "required": true,
+        "description": "IP address type",
+        "enum": [
+          "4",
+          "6"
+        ]
+      },
+      {
+        "key": "count",
+        "name": "address_count",
+        "location": "body",
+        "kind": "integer",
+        "required": true,
+        "description": "IP addresses count"
+      }
+    ]
+  },
+  {
+    "name": "vdsina_api_delete_server_ips",
+    "method": "PUT",
+    "path": "/server.ip/{serverID}",
+    "summary": "Delete additional IP addresses for server",
+    "fields": [
+      {
+        "key": "serverID",
+        "name": "server_id",
+        "location": "path",
+        "kind": "integer",
+        "required": true,
+        "description": "Server ID"
+      },
+      {
+        "key": "type",
+        "name": "type",
+        "location": "body",
+        "kind": "string",
+        "required": true,
+        "description": "IP address type",
+        "enum": [
+          "4",
+          "6"
+        ]
+      },
+      {
+        "key": "delete",
+        "name": "delete",
+        "location": "body",
+        "kind": "integers",
+        "required": true,
+        "description": "Array of IP IDs for delete (IDs from IP pool)"
+      }
+    ]
+  },
+  {
+    "name": "vdsina_api_get_additional_ip_service",
+    "method": "GET",
+    "path": "/server-ip/{serviceID}",
+    "summary": "Service info with additional IP addresses",
+    "fields": [
+      {
+        "key": "serviceID",
+        "name": "service_id",
+        "location": "path",
+        "kind": "integer",
+        "required": true,
+        "description": "Service ID"
+      }
+    ]
+  },
+  {
+    "name": "vdsina_api_delete_additional_ip_service_addresses",
+    "method": "PUT",
+    "path": "/server-ip/{serviceID}",
+    "summary": "Delete additional IP addresses for service",
+    "fields": [
+      {
+        "key": "serviceID",
+        "name": "service_id",
+        "location": "path",
+        "kind": "integer",
+        "required": true,
+        "description": "Additional IP Service ID"
+      },
+      {
+        "key": "delete",
+        "name": "delete",
+        "location": "body",
+        "kind": "integers",
+        "required": true,
+        "description": "Array of IP IDs for delete (IDs from IP pool)"
+      }
+    ]
+  },
+  {
+    "name": "vdsina_api_delete_additional_ip_service",
+    "method": "DELETE",
+    "path": "/server-ip/{serviceID}",
+    "summary": "Delete additional IP service",
+    "fields": [
+      {
+        "key": "serviceID",
+        "name": "service_id",
+        "location": "path",
+        "kind": "integer",
+        "required": true,
+        "description": "Additional IP Service ID"
+      }
+    ]
+  },
+  {
+    "name": "vdsina_api_get_dns_services",
+    "method": "GET",
+    "path": "/dns",
+    "summary": "All services list with DNS",
+    "fields": []
+  },
+  {
+    "name": "vdsina_api_create_dns_service",
+    "method": "POST",
+    "path": "/dns",
+    "summary": "Create DNS service",
+    "fields": [
+      {
+        "key": "name",
+        "name": "name",
+        "location": "body",
+        "kind": "string",
+        "required": true,
+        "description": "Valid domain name"
+      },
+      {
+        "key": "ip",
+        "name": "ip",
+        "location": "body",
+        "kind": "string",
+        "required": false,
+        "description": "Valid IP address for generating default DNS records"
+      }
+    ]
+  },
+  {
+    "name": "vdsina_api_get_dns_service",
+    "method": "GET",
+    "path": "/dns/{serviceID}",
+    "summary": "View DNS service data",
+    "fields": [
+      {
+        "key": "serviceID",
+        "name": "service_id",
+        "location": "path",
+        "kind": "integer",
+        "required": true,
+        "description": "DNS Service ID"
+      }
+    ]
+  },
+  {
+    "name": "vdsina_api_delete_dns_service",
+    "method": "DELETE",
+    "path": "/dns/{serviceID}",
+    "summary": "Delete DNS service",
+    "fields": [
+      {
+        "key": "serviceID",
+        "name": "service_id",
+        "location": "path",
+        "kind": "integer",
+        "required": true,
+        "description": "DNS Service ID"
+      }
+    ]
+  },
+  {
+    "name": "vdsina_api_get_dns_records",
+    "method": "GET",
+    "path": "/dns.record/{serviceID}",
+    "summary": "View DNS records of DNS service",
+    "fields": [
+      {
+        "key": "serviceID",
+        "name": "service_id",
+        "location": "path",
+        "kind": "integer",
+        "required": true,
+        "description": "DNS Service ID"
+      }
+    ]
+  },
+  {
+    "name": "vdsina_api_create_dns_record",
+    "method": "POST",
+    "path": "/dns.record/{serviceID}",
+    "summary": "Create DNS record for DNS service",
+    "fields": [
+      {
+        "key": "serviceID",
+        "name": "service_id",
+        "location": "path",
+        "kind": "integer",
+        "required": true,
+        "description": "DNS Service ID"
+      },
+      {
+        "key": "host",
+        "name": "host",
+        "location": "body",
+        "kind": "string",
+        "required": true,
+        "description": "Name of DNS record, either with a domain postfix, or only a prefix, @ and * are also available in the name, must be the correct domain name in the end"
+      },
+      {
+        "key": "type",
+        "name": "type",
+        "location": "body",
+        "kind": "string",
+        "required": true,
+        "description": "Record type",
+        "enum": [
+          "A",
+          "AAAA",
+          "CNAME",
+          "MX",
+          "NS",
+          "SRV",
+          "CAA",
+          "TXT"
+        ]
+      },
+      {
+        "key": "priority",
+        "name": "priority",
+        "location": "body",
+        "kind": "string",
+        "required": false,
+        "description": "Positive number, priority/flag of DNS records for supported types (MX, SRV, CAA)"
+      },
+      {
+        "key": "tag",
+        "name": "tag",
+        "location": "body",
+        "kind": "string",
+        "required": false,
+        "description": "The string required parameter for CAA type records",
+        "enum": [
+          "issue",
+          "issuewild",
+          "iodef",
+          "unknown"
+        ]
+      },
+      {
+        "key": "value",
+        "name": "value",
+        "location": "body",
+        "kind": "string",
+        "required": true,
+        "description": "Value of the DNS record, depending on the type of record, for example, for a record of type A, the value must be the correct IPv4 address"
+      }
+    ]
+  },
+  {
+    "name": "vdsina_api_update_dns_record",
+    "method": "PUT",
+    "path": "/dns.record/{recordID}",
+    "summary": "Update DNS record",
+    "fields": [
+      {
+        "key": "recordID",
+        "name": "record_id",
+        "location": "path",
+        "kind": "integer",
+        "required": true,
+        "description": "DNS record ID"
+      },
+      {
+        "key": "priority",
+        "name": "priority",
+        "location": "body",
+        "kind": "string",
+        "required": false,
+        "description": "Positive number, priority/flag of DNS records for supported types (MX, SRV, CAA)"
+      },
+      {
+        "key": "tag",
+        "name": "tag",
+        "location": "body",
+        "kind": "string",
+        "required": false,
+        "description": "The string required parameter for CAA type records",
+        "enum": [
+          "issue",
+          "issuewild",
+          "iodef",
+          "unknown"
+        ]
+      },
+      {
+        "key": "value",
+        "name": "value",
+        "location": "body",
+        "kind": "string",
+        "required": true,
+        "description": "Value of the DNS record, depending on the type of record, for example, for a record of type A, the value must be the correct IPv4 address"
+      }
+    ]
+  },
+  {
+    "name": "vdsina_api_delete_dns_record",
+    "method": "DELETE",
+    "path": "/dns.record/{recordID}",
+    "summary": "Delete DNS record",
+    "fields": [
+      {
+        "key": "recordID",
+        "name": "record_id",
+        "location": "path",
+        "kind": "integer",
+        "required": true,
+        "description": "DNS record ID"
+      }
+    ]
+  },
+  {
+    "name": "vdsina_api_get_operations",
+    "method": "GET",
+    "path": "/operation",
+    "summary": "Operations list",
+    "fields": [
+      {
+        "key": "from",
+        "name": "from",
+        "location": "query",
+        "kind": "string",
+        "required": false,
+        "description": "Filter date from"
+      },
+      {
+        "key": "to",
+        "name": "to",
+        "location": "query",
+        "kind": "string",
+        "required": false,
+        "description": "Filter date to"
+      }
+    ]
+  },
+  {
+    "name": "vdsina_api_create_operation",
+    "method": "POST",
+    "path": "/operation",
+    "summary": "Create balance replenishment",
+    "fields": [
+      {
+        "key": "summ",
+        "name": "summ",
+        "location": "body",
+        "kind": "number",
+        "required": true,
+        "description": ""
+      }
+    ]
+  },
+  {
+    "name": "vdsina_api_get_operation",
+    "method": "GET",
+    "path": "/operation/{operationID}",
+    "summary": "View operation",
+    "fields": [
+      {
+        "key": "operationID",
+        "name": "operation_id",
+        "location": "path",
+        "kind": "integer",
+        "required": true,
+        "description": "Operation ID"
+      }
+    ]
+  },
+  {
+    "name": "vdsina_api_delete_operation",
+    "method": "DELETE",
+    "path": "/operation/{operationID}",
+    "summary": "Delete unpaid replenishment operation",
+    "fields": [
+      {
+        "key": "operationID",
+        "name": "operation_id",
+        "location": "path",
+        "kind": "integer",
+        "required": true,
+        "description": "Operation ID"
+      }
+    ]
+  }
+]

@@ -8,7 +8,7 @@ import (
 	"log"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/plugin"
-	"github.com/scinfra-pro/terraform-provider-vdsina/internal/provider"
+	"github.com/2chevskii/terraform-provider-vdsina/internal/provider"
 )
 
 func main() {

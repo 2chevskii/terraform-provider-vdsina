@@ -77,7 +77,7 @@ release:
     terraform {
       required_providers {
         vdsina = {
-          source  = "nsalab-tmn/vdsina"
+          source  = "2chevskii/vdsina"
           version = "~> {{ .Version }}"
         }
       }
@@ -86,8 +86,7 @@ release:
   footer: |
     ### Checksums
     
-    All artifacts are signed with GPG. The public key is `SIGNING_KEY.asc` in the repository
-    and is registered for the `nsalab-tmn` namespace in the Terraform Registry.
+    Verify the checksum signature with the release signer’s public key.
     
     ### Verification
     

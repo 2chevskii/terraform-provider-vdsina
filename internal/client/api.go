@@ -10,7 +10,7 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/scinfra-pro/terraform-provider-vdsina/internal/models"
+	"github.com/2chevskii/terraform-provider-vdsina/internal/models"
 )
 
 // GetDatacenters returns list of datacenters

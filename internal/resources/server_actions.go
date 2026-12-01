@@ -15,7 +15,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
 
-	"github.com/scinfra-pro/terraform-provider-vdsina/internal/client"
+	"github.com/2chevskii/terraform-provider-vdsina/internal/client"
 )
 
 func ServerRebootResource() *schema.Resource {

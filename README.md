@@ -1,12 +1,14 @@
 # Terraform Provider for VDSina
 
-[![Release](https://img.shields.io/github/v/release/nsalab-tmn/terraform-provider-vdsina)](https://github.com/nsalab-tmn/terraform-provider-vdsina/releases)
-[![Tests](https://github.com/nsalab-tmn/terraform-provider-vdsina/actions/workflows/test.yml/badge.svg)](https://github.com/nsalab-tmn/terraform-provider-vdsina/actions/workflows/test.yml)
+[![Release](https://img.shields.io/github/v/release/2chevskii/terraform-provider-vdsina)](https://github.com/2chevskii/terraform-provider-vdsina/releases)
+[![Tests](https://github.com/2chevskii/terraform-provider-vdsina/actions/workflows/test.yml/badge.svg)](https://github.com/2chevskii/terraform-provider-vdsina/actions/workflows/test.yml)
 [![License: MPL 2.0](https://img.shields.io/badge/License-MPL%202.0-brightgreen.svg)](https://opensource.org/licenses/MPL-2.0)
 
 Terraform provider for managing resources in [VDSina](https://vdsina.com) cloud platform.
 
-This is a maintained fork of [scinfra-pro/terraform-provider-vdsina](https://github.com/scinfra-pro/terraform-provider-vdsina), published as `nsalab-tmn/vdsina`. It waits for new servers to become active with a public IP, waits for deleted servers to disappear, and no longer drops resources from state on transient API errors — see [CHANGELOG.md](CHANGELOG.md).
+This fork is based on [nsalab-tmn/terraform-provider-vdsina](https://github.com/nsalab-tmn/terraform-provider-vdsina).
+The [API operation reference](docs/api-operations.md) lists inputs and execution semantics for every active public API operation.
+For VDSina.com, set `VDSINA_BASE_URL=https://userapi.vdsina.com/v1`.
 
 ## Features
 
@@ -19,30 +21,13 @@ This is a maintained fork of [scinfra-pro/terraform-provider-vdsina](https://git
 
 ## Installation
 
-### Terraform Registry (Recommended)
+### Build from source
 
-```hcl
-terraform {
-  required_providers {
-    vdsina = {
-      source  = "nsalab-tmn/vdsina"
-      version = "~> 0.3.0"
-    }
-  }
-}
-
-provider "vdsina" {
-  api_token = var.vdsina_api_token
-}
-```
-
-### Manual Installation
-
-Download the appropriate binary from the [releases page](https://github.com/nsalab-tmn/terraform-provider-vdsina/releases) and place it in:
-
-```
-~/.terraform.d/plugins/registry.terraform.io/nsalab-tmn/vdsina/0.3.0/<os>_<arch>/
-```
+Build with `go build -o bin/terraform-provider-vdsina .`. For local development,
+configure a Terraform or OpenTofu CLI development override for `2chevskii/vdsina`
+pointing to the absolute path of `bin/`. Declare the same source address in
+`required_providers`. With a development override, plan/apply uses the local binary.
+This fork does not require the upstream 0.3.0 release binary.
 
 ## Configuration
 
