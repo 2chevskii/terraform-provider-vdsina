@@ -1,4 +1,4 @@
-YOUR_NAME = nsalab-tmn
+YOUR_NAME = 2chevskii
 BINARY_NAME=terraform-provider-vdsina
 VERSION=0.3.0
 GOOS?=$(shell go env GOOS)

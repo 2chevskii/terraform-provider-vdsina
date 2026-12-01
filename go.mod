@@ -1,4 +1,4 @@
-module github.com/scinfra-pro/terraform-provider-vdsina
+module github.com/2chevskii/terraform-provider-vdsina
 
 go 1.21
 

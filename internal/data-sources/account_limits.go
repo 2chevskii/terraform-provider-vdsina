@@ -12,8 +12,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 
-	"github.com/scinfra-pro/terraform-provider-vdsina/internal/client"
-	"github.com/scinfra-pro/terraform-provider-vdsina/internal/models"
+	"github.com/2chevskii/terraform-provider-vdsina/internal/client"
+	"github.com/2chevskii/terraform-provider-vdsina/internal/models"
 )
 
 func limitSchema(description string) *schema.Schema {

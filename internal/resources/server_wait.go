@@ -12,7 +12,7 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/retry"
 
-	"github.com/scinfra-pro/terraform-provider-vdsina/internal/client"
+	"github.com/2chevskii/terraform-provider-vdsina/internal/client"
 )
 
 const (

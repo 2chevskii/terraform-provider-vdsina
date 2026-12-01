@@ -40,7 +40,6 @@ func parseAPIError(statusCode int, body []byte) error {
 			StatusCode:  statusCode,
 			Status:      "error",
 			StatusMsg:   fmt.Sprintf("HTTP %d", statusCode),
-			Description: string(body),
 		}
 	}
 

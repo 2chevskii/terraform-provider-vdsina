@@ -11,6 +11,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"log"
 	"net/http"
 	"net/url"
 	"time"
@@ -81,26 +82,18 @@ func (r *Request) Do(ctx context.Context, result interface{}) error {
 		req.Header.Set("Content-Type", "application/json")
 	}
 
-	r.client.logRequest(req.Method, fullURL, requestBody, req.Header)
-
 	resp, err := r.client.httpClient.Do(req)
 	if err != nil {
-		duration := time.Since(start)
-		r.client.logError(req.Method, fullURL, err, duration)
 		return fmt.Errorf("failed to execute request: %w", err)
 	}
 	defer resp.Body.Close()
 
 	responseBody, err := io.ReadAll(resp.Body)
 	if err != nil {
-		duration := time.Since(start)
-		r.client.logError(req.Method, fullURL, err, duration)
 		return fmt.Errorf("failed to read response body: %w", err)
 	}
 
-	duration := time.Since(start)
-
-	r.client.logResponse(req.Method, fullURL, resp.Status, responseBody, resp.Header, duration)
+	log.Printf("[DEBUG] VDSina %s %s: %d (%v)", req.Method, req.URL.EscapedPath(), resp.StatusCode, time.Since(start))
 
 	if resp.StatusCode >= 400 {
 		return parseAPIError(resp.StatusCode, responseBody)

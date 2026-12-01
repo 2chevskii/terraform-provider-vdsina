@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/scinfra-pro/terraform-provider-vdsina/internal/client"
+	"github.com/2chevskii/terraform-provider-vdsina/internal/client"
 )
 
 const notFoundBody = `{"status":"error","status_code":404,"status_msg":"","description":"Not Found (Service not found)","data":null}`

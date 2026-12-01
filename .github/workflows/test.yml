@@ -54,6 +54,20 @@ jobs:
       - name: Run tests
         run: go test -v -cover -timeout=5m ./...
 
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.14.6
+          terraform_wrapper: false
+
+      - name: Verify the generated catalog and every public API operation
+        run: |
+          python3 -m venv "$RUNNER_TEMP/contract-env"
+          "$RUNNER_TEMP/contract-env/bin/pip" install PyYAML==6.0.3
+          "$RUNNER_TEMP/contract-env/bin/python" internal/operations/generate.py
+          git diff --exit-code -- internal/operations/catalog.json docs/api-operations.md
+          go build -o "$RUNNER_TEMP/providers/terraform-provider-vdsina" .
+          "$RUNNER_TEMP/contract-env/bin/python" tests/api_contract.py terraform "$RUNNER_TEMP/providers"
+
   lint:
     name: Lint
     runs-on: ubuntu-latest
@@ -71,5 +85,5 @@ jobs:
       - name: Run golangci-lint
         uses: golangci/golangci-lint-action@v4
         with:
-          version: latest
+          version: v1.55.2
           args: --timeout=5m

@@ -11,13 +11,14 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 
-	"github.com/scinfra-pro/terraform-provider-vdsina/internal/client"
-	datasources "github.com/scinfra-pro/terraform-provider-vdsina/internal/data-sources"
-	"github.com/scinfra-pro/terraform-provider-vdsina/internal/resources"
+	"github.com/2chevskii/terraform-provider-vdsina/internal/client"
+	datasources "github.com/2chevskii/terraform-provider-vdsina/internal/data-sources"
+	"github.com/2chevskii/terraform-provider-vdsina/internal/operations"
+	"github.com/2chevskii/terraform-provider-vdsina/internal/resources"
 )
 
 func New() *schema.Provider {
-	return &schema.Provider{
+	p := &schema.Provider{
 		Schema: map[string]*schema.Schema{
 			"api_token": {
 				Type:        schema.TypeString,
@@ -68,6 +69,8 @@ func New() *schema.Provider {
 
 		ConfigureContextFunc: providerConfigure,
 	}
+	operations.Register(p)
+	return p
 }
 
 func providerConfigure(ctx context.Context, d *schema.ResourceData) (interface{}, diag.Diagnostics) {
