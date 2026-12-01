@@ -21,6 +21,30 @@ The default API endpoint is `https://userapi.vdsina.com/v1`. When migrating a de
 
 ## Installation
 
+### Install a master build from GHCR with OpenTofu
+
+CI builds and tests pushed commits, including documentation changes. Each passing
+commit introduced into `master` publishes a provider package to
+`ghcr.io/2chevskii/terraform-provider-vdsina` with version `0.0.0-dev.g<FULL_COMMIT_SHA>`.
+The package includes Linux amd64, arm64 and armv7, macOS amd64 and arm64, and Windows amd64.
+
+Configure the mirror in your OpenTofu CLI configuration:
+
+```hcl
+provider_installation {
+  oci_mirror {
+    include             = ["registry.opentofu.org/2chevskii/vdsina"]
+    repository_template = "ghcr.io/2chevskii/terraform-provider-vdsina"
+  }
+  direct {
+    exclude = ["registry.opentofu.org/2chevskii/vdsina"]
+  }
+}
+```
+
+Set `source = "2chevskii/vdsina"` and pin the full version in
+`required_providers`, then run `tofu init`.
+
 ### Build from source
 
 Build with `go build -o bin/terraform-provider-vdsina .`. For local development,
