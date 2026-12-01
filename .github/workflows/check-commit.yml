@@ -101,3 +101,35 @@ jobs:
         run: |
           echo "$GHCR_TOKEN" | oras login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           bash .github/scripts/publish-provider.sh
+
+      - uses: opentofu/setup-opentofu@v2
+        with:
+          tofu_version: 1.13.9
+          tofu_wrapper: false
+
+      - name: Install and load the published provider
+        run: |
+          version="0.0.0-dev.g$(git rev-parse HEAD)"
+          mkdir "$RUNNER_TEMP/verify-package"
+          cd "$RUNNER_TEMP/verify-package"
+          export TF_CLI_CONFIG_FILE="$PWD/mirror.rc"
+          cat > mirror.rc <<CONFIG
+          provider_installation {
+            oci_mirror {
+              repository_template = "ghcr.io/${GITHUB_REPOSITORY,,}"
+              include = ["registry.opentofu.org/2chevskii/vdsina"]
+            }
+          }
+          CONFIG
+          cat > main.tf <<CONFIG
+          terraform {
+            required_providers {
+              vdsina = {
+                source = "2chevskii/vdsina"
+                version = "=$version"
+              }
+            }
+          }
+          CONFIG
+          tofu init -backend=false -input=false
+          tofu providers schema -json | jq -e '.provider_schemas["registry.opentofu.org/2chevskii/vdsina"].provider != null'
