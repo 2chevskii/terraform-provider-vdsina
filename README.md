@@ -8,7 +8,7 @@ Terraform provider for managing resources in [VDSina](https://vdsina.com) cloud 
 
 This fork is based on [nsalab-tmn/terraform-provider-vdsina](https://github.com/nsalab-tmn/terraform-provider-vdsina).
 The [API operation reference](docs/api-operations.md) lists inputs and execution semantics for every active public API operation.
-For VDSina.com, set `VDSINA_BASE_URL=https://userapi.vdsina.com/v1`.
+The default API endpoint is `https://userapi.vdsina.com/v1`. When migrating a deployment that used the upstream Russian endpoint, set `VDSINA_BASE_URL=https://userapi.vdsina.ru/v1` or configure `base_url` before using this fork.
 
 ## Features
 
@@ -33,7 +33,7 @@ This fork does not require the upstream 0.3.0 release binary.
 
 ### Authentication
 
-The provider requires an API token. Get yours from [VDSina account settings](https://my.vdsina.ru/account/api).
+The provider requires an API token. Obtain a permanent token from the user view in My Account in your VDSina control panel. [Public API documentation](https://www.vdsina.com/tech/api)
 
 ```hcl
 provider "vdsina" {

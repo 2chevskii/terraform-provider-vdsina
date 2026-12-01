@@ -30,8 +30,8 @@ func New() *schema.Provider {
 			"base_url": {
 				Type:        schema.TypeString,
 				Optional:    true,
-				DefaultFunc: schema.EnvDefaultFunc("VDSINA_BASE_URL", "https://userapi.vdsina.ru/v1"),
-				Description: "Base URL for VDSina API. Defaults to https://userapi.vdsina.ru/v1",
+				DefaultFunc: schema.EnvDefaultFunc("VDSINA_BASE_URL", "https://userapi.vdsina.com/v1"),
+				Description: "Base URL for VDSina API. Defaults to https://userapi.vdsina.com/v1",
 			},
 		},
 
