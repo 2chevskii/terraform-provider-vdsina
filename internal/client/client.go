@@ -11,15 +11,17 @@ import (
 )
 
 type Client struct {
-	host       string
-	apiToken   string
-	httpClient *http.Client
+	backupOrders chan struct{}
+	host         string
+	apiToken     string
+	httpClient   *http.Client
 }
 
 func NewClient(baseURL, apiToken string) (*Client, error) {
 	return &Client{
-		host:     baseURL,
-		apiToken: apiToken,
+		host:         baseURL,
+		backupOrders: make(chan struct{}, 1),
+		apiToken:     apiToken,
 		httpClient: &http.Client{
 			Timeout: 30 * time.Second,
 		},

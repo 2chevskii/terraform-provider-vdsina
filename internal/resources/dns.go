@@ -122,6 +122,9 @@ func dnsRead(ctx context.Context, d *schema.ResourceData, meta interface{}) diag
 
 	zone, err := c.GetDNSZone(ctx, id)
 	if err != nil {
+		if !client.IsNotFound(err) {
+			return diag.FromErr(err)
+		}
 		d.SetId("")
 		return nil
 	}

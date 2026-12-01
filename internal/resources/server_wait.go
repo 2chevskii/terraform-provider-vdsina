@@ -31,7 +31,7 @@ var (
 
 // serverReadyRefresh reports a new server as ready once VDSina has activated it
 // and assigned a public IP. POST /server returns before either happens.
-func serverReadyRefresh(ctx context.Context, c *client.Client, id int) retry.StateRefreshFunc {
+func serverReadyRefresh(ctx context.Context, c *client.Client, id int, requireIP bool) retry.StateRefreshFunc {
 	return func() (interface{}, string, error) {
 		server, err := c.GetServer(ctx, id)
 		if err != nil {
@@ -45,7 +45,7 @@ func serverReadyRefresh(ctx context.Context, c *client.Client, id int) retry.Sta
 		case "new":
 			return server, serverStateCreating, nil
 		case "active":
-			if server.IP.IP == "" {
+			if requireIP && server.IP.IP == "" {
 				return server, serverStateWaitingForIP, nil
 			}
 			return server, serverStateReady, nil
@@ -73,11 +73,11 @@ func serverDeletedRefresh(ctx context.Context, c *client.Client, id int) retry.S
 	}
 }
 
-func waitForServerReady(ctx context.Context, c *client.Client, id int, timeout time.Duration) error {
+func waitForServerReady(ctx context.Context, c *client.Client, id int, timeout time.Duration, requireIP bool) error {
 	conf := &retry.StateChangeConf{
 		Pending:        []string{serverStateCreating, serverStateWaitingForIP},
 		Target:         []string{serverStateReady},
-		Refresh:        serverReadyRefresh(ctx, c, id),
+		Refresh:        serverReadyRefresh(ctx, c, id, requireIP),
 		Timeout:        timeout,
 		Delay:          serverWaitDelay,
 		PollInterval:   serverWaitPollInterval,
@@ -88,6 +88,32 @@ func waitForServerReady(ctx context.Context, c *client.Client, id int, timeout t
 		return fmt.Errorf("waiting for server %d to become active with a public IP: %w", id, err)
 	}
 	return nil
+}
+
+func waitForServerPlan(ctx context.Context, c *client.Client, id int, plan client.ServerPlanChangeRequest) error {
+	ticker := time.NewTicker(serverWaitPollInterval)
+	defer ticker.Stop()
+	for {
+		server, err := c.GetServer(ctx, id)
+		if err != nil {
+			return err
+		}
+		if server.Status != "active" && server.Status != "new" {
+			return fmt.Errorf("server %d entered %s during plan change", id, server.Status)
+		}
+		if server.Status == "active" && server.ServerPlan.ID == plan.ServerPlan &&
+			(plan.CPU == 0 || server.Data.CPU.Value == plan.CPU) &&
+			(plan.RAM == 0 || server.Data.RAM.Value == float64(plan.RAM)) &&
+			(plan.Disk == 0 || server.Data.Disk.Value == plan.Disk) &&
+			(plan.GPU == 0 || server.Data.GPU.Value == plan.GPU) {
+			return nil
+		}
+		select {
+		case <-ctx.Done():
+			return fmt.Errorf("waiting for server %d plan change: %w", id, ctx.Err())
+		case <-ticker.C:
+		}
+	}
 }
 
 func waitForServerDeleted(ctx context.Context, c *client.Client, id int, timeout time.Duration) error {

@@ -4,8 +4,7 @@
 terraform {
   required_providers {
     vdsina = {
-      source  = "scinfra-pro/vdsina"
-      version = "~> 0.2.0"
+      source = "2chevskii/vdsina"
     }
   }
 }

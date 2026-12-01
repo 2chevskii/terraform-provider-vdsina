@@ -29,7 +29,7 @@ data "vdsina_templates" "all" {}
 
 resource "vdsina_ssh_key" "deploy" {
   name = "deploy-key"
-  key  = file("~/.ssh/id_rsa.pub")
+  data = file("~/.ssh/id_rsa.pub")
 }
 
 resource "vdsina_server" "app_server" {
@@ -70,11 +70,18 @@ resource "vdsina_server" "restored" {
 * `host` - (String) Hostname for the server; it also sets the PTR record of the public IP. VDSina assigns a default hostname when omitted.
 * `backup` - (Number) Backup ID to restore from. Mutually exclusive with `template` and `iso`.
 * `iso` - (Number) ISO ID to install from. Mutually exclusive with `template` and `backup`.
+* `schedule` - Create a weekly backup schedule with the server (creation only).
+* `ip4` - Order IPv4 when the tariff supports the option (creation only).
+* `ip_reserve` - Existing reserved IP service ID to attach (creation only).
+* `reserve_ip` - Enable automatic IP reservation.
+* `autorun` - Enable automatic startup.
 * `autoprolong` - (Boolean) Enable auto-renewal when balance is sufficient. Default: `true`.
 * `cpu` - (Number) Number of CPU cores (for constructor plans).
 * `ram` - (Number) RAM in GB (for constructor plans).
 * `disk` - (Number) Disk size in GB (for constructor plans).
 * `gpu` - (Number) Number of GPUs (for GPU plans).
+
+Changing the plan or constructor allocations submits an in-place tariff change. VDSina restarts the server and only permits supported upgrades.
 
 ### Read-Only
 
@@ -92,7 +99,7 @@ resource "vdsina_server" "restored" {
 
 ## Timeouts
 
-* `create` - (Default `20m`) Creation waits until the server has status `active` and a public IP. Statuses `block`, `notpaid` and `deleted` fail the create immediately.
+* `create` - (Default `20m`) Creation waits until the server has status `active` and a public IP unless `ip4 = false`. Statuses `block`, `notpaid` and `deleted` fail the create immediately.
 * `update` - (Default `5m`)
 * `delete` - (Default `10m`) Deletion waits until the API returns 404 or status `deleted` for the server.
 

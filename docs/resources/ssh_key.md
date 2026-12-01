@@ -48,3 +48,5 @@ SSH keys can be imported using the key ID:
 ```bash
 terraform import vdsina_ssh_key.example 15579
 ```
+
+The computed `status` field reports the remote key status.

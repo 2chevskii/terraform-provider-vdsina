@@ -5,6 +5,8 @@
 // internal/models/dns.go
 package models
 
+import "encoding/json"
+
 type DNSZone struct {
 	ID         int        `json:"id"`
 	Name       string     `json:"name"`
@@ -36,7 +38,7 @@ type DNSZoneResponse struct {
 
 type DNSZoneCreateRequest struct {
 	Name string `json:"name"`
-	IP   string `json:"ip"`
+	IP   string `json:"ip,omitempty"`
 }
 
 type DNSZoneCreateResponse struct {
@@ -57,7 +59,7 @@ type DNSRecord struct {
 	Host      string       `json:"host"`
 	Type      string       `json:"type"`
 	Value     string       `json:"value"`
-	Priority  *int         `json:"priority"`
+	Priority  *json.Number `json:"priority"`
 	Tag       *string      `json:"tag"`
 	Timestamp string       `json:"timestamp"`
 	Can       DNSRecordCan `json:"can"`
@@ -73,7 +75,7 @@ type DNSRecordCreateRequest struct {
 	Host     string  `json:"host"`
 	Type     string  `json:"type"`
 	Value    string  `json:"value"`
-	Priority *int    `json:"priority,omitempty"`
+	Priority *int    `json:"priority,string,omitempty"`
 	Tag      *string `json:"tag,omitempty"`
 }
 
@@ -87,6 +89,6 @@ type DNSRecordCreateResponse struct {
 
 type DNSRecordUpdateRequest struct {
 	Value    string  `json:"value"`
-	Priority *int    `json:"priority,omitempty"`
+	Priority *int    `json:"priority,string,omitempty"`
 	Tag      *string `json:"tag,omitempty"`
 }

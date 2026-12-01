@@ -26,9 +26,10 @@ type AccountCan struct {
 }
 
 type AccountBalance struct {
-	Real    string `json:"real"`
-	Bonus   string `json:"bonus"`
-	Partner string `json:"partner"`
+	Currency string `json:"currency"`
+	Real     string `json:"real"`
+	Bonus    string `json:"bonus"`
+	Partner  string `json:"partner"`
 }
 
 type AccountResponse struct {

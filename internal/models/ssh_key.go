@@ -6,9 +6,10 @@
 package models
 
 type SSHKey struct {
-	ID   int    `json:"id"`
-	Name string `json:"name"`
-	Data string `json:"data,omitempty"`
+	Status string `json:"status"`
+	ID     int    `json:"id"`
+	Name   string `json:"name"`
+	Data   string `json:"data,omitempty"`
 }
 
 type SSHKeyCreateRequest struct {
