@@ -36,6 +36,9 @@ func New() *schema.Provider {
 		},
 
 		ResourcesMap: map[string]*schema.Resource{
+			"vdsina_ip_ptr":               resources.PTRResource(),
+			"vdsina_server_local_ip":      resources.LocalIPResource(),
+			"vdsina_backup_schedule":      resources.BackupScheduleResource(),
 			"vdsina_server":               resources.ServerResource(),
 			"vdsina_ssh_key":              resources.SSHKeyResource(),
 			"vdsina_server_reboot":        resources.ServerRebootResource(),
