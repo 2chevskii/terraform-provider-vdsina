@@ -108,7 +108,7 @@ func (op operation) invoke(ctx context.Context, d *schema.ResourceData, meta int
 			// Raw config distinguishes explicit zero/empty values from omitted inputs.
 			raw := d.GetRawConfig()
 			if raw.IsNull() {
-				if _, ok := d.GetOkExists(f.Name); !ok {
+				if _, ok := d.GetOk(f.Name); !ok {
 					continue
 				}
 			} else if raw.GetAttr(f.Name).IsNull() {
