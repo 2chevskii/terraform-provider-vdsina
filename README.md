@@ -86,6 +86,9 @@ output "server_ip" {
 | Resource | Description |
 |----------|-------------|
 | `vdsina_server` | VPS server management |
+| [`vdsina_server_local_ip`](docs/resources/server_local_ip.md) | Manage a server’s local IP |
+| [`vdsina_ip_ptr`](docs/resources/ip_ptr.md) | Manage a reverse DNS record |
+| [`vdsina_backup_schedule`](docs/resources/backup_schedule.md) | Manage one backup schedule per service and interval |
 | `vdsina_ssh_key` | SSH key management |
 | `vdsina_iso` | ISO image management |
 | `vdsina_backup` | Server backup management |

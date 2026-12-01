@@ -73,6 +73,9 @@ See the [public API operation catalog](api-operations.md) for all network, backu
 - `vdsina_ssh_key` - SSH key management
 - `vdsina_iso` - ISO image management
 - `vdsina_backup` - Server backup management
+- [`vdsina_backup_schedule`](resources/backup_schedule.md) - Recurring backup schedules
+- [`vdsina_ip_ptr`](resources/ip_ptr.md) - Reverse DNS records
+- [`vdsina_server_local_ip`](resources/server_local_ip.md) - Server local IPs
 - `vdsina_dns` - DNS zone management
 - `vdsina_dns_record` - DNS record management
 - `vdsina_server_reboot` - Server reboot action
