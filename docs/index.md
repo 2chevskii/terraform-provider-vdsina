@@ -15,8 +15,7 @@ The VDSina provider is used to manage resources in the [VDSina](https://vdsina.c
 terraform {
   required_providers {
     vdsina = {
-      source  = "2chevskii/vdsina"
-      version = "~> 0.3.0"
+      source = "2chevskii/vdsina"
     }
   }
 }
@@ -51,7 +50,7 @@ export VDSINA_API_TOKEN="your-api-token"
 ```hcl
 provider "vdsina" {
   api_token = var.vdsina_api_token
-  base_url  = "https://userapi.vdsina.ru/v1"  # optional, this is the default
+  base_url  = "https://userapi.vdsina.com/v1"  # optional, this is the default
 }
 ```
 
@@ -63,9 +62,9 @@ provider "vdsina" {
 
 ### Optional
 
-- `base_url` (String) VDSina API base URL. Defaults to `https://userapi.vdsina.ru/v1`.
+- `base_url` (String) VDSina API base URL. Defaults to `https://userapi.vdsina.com/v1`.
 
-See the [public API operation catalog](api-operations.md) for all network, backup, account and service calls. For the international endpoint set `base_url = "https://userapi.vdsina.com/v1"`.
+See the [public API operation catalog](api-operations.md) for all network, backup, account and service calls. To keep using the upstream regional endpoint, set `base_url = "https://userapi.vdsina.ru/v1"`.
 
 ## Resources
 
